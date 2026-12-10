@@ -1,0 +1,192 @@
+{
+ "threshold": 0.98,
+ "seed": 42,
+ "definitions": {
+  "orig": "neighbours (cosine >= 0.98, self excluded) in the full training partition tr, which contains R (archived definition, biased toward the reference arm)",
+  "pool": "neighbours in the pool P = tr minus R only; neither R nor the test fold is counted",
+  "all": "neighbours among all images (tr plus test fold); both arms' anchor sets are counted"
+ },
+ "phase2pr_J40": {
+  "n_draws": 200,
+  "orig": {
+   "mean_test": 3.5216956795931598,
+   "mean_ref": 4.101129448578807,
+   "fold_means_test": [
+    3.6222,
+    3.3922,
+    3.4725,
+    3.6006,
+    3.5209
+   ],
+   "fold_means_ref": [
+    4.1471,
+    4.0239,
+    4.0846,
+    4.2248,
+    4.0252
+   ],
+   "fold_range_test": [
+    3.392183832542572,
+    3.6222467312243802
+   ],
+   "fold_range_ref": [
+    4.023906695159048,
+    4.2248461854306525
+   ],
+   "share_draws_ref_ge_test": 0.995,
+   "share_draws_test_gt_ref": 0.005
+  },
+  "pool": {
+   "mean_test": 2.6400098643790324,
+   "mean_ref": 2.586021331932202,
+   "fold_means_test": [
+    2.7255,
+    2.552,
+    2.6009,
+    2.6738,
+    2.6478
+   ],
+   "fold_means_ref": [
+    2.6213,
+    2.5355,
+    2.5639,
+    2.6761,
+    2.5334
+   ],
+   "fold_range_test": [
+    2.5520033825383974,
+    2.7255499602967515
+   ],
+   "fold_range_ref": [
+    2.5334009626387664,
+    2.6760502816412974
+   ],
+   "share_draws_ref_ge_test": 0.365,
+   "share_draws_test_gt_ref": 0.635
+  },
+  "all": {
+   "mean_test": 5.035066296512287,
+   "mean_ref": 5.004958534028116,
+   "fold_means_test": [
+    5.1731,
+    4.931,
+    5.0414,
+    5.0006,
+    5.0292
+   ],
+   "fold_means_ref": [
+    5.0312,
+    4.9283,
+    4.9471,
+    5.0876,
+    5.0306
+   ],
+   "fold_range_test": [
+    4.931007607068919,
+    5.17306442138877
+   ],
+   "fold_range_ref": [
+    4.928252819553547,
+    5.087586605749433
+   ],
+   "share_draws_ref_ge_test": 0.44,
+   "share_draws_test_gt_ref": 0.56
+  }
+ },
+ "phase2pe_J30": {
+  "n_draws": 150,
+  "orig": {
+   "mean_test": 3.516580648892938,
+   "mean_ref": 4.1035673570882505,
+   "fold_means_test": [
+    3.607,
+    3.4005,
+    3.4654,
+    3.5949,
+    3.515
+   ],
+   "fold_means_ref": [
+    4.1805,
+    4.0186,
+    4.0681,
+    4.2146,
+    4.036
+   ],
+   "fold_range_test": [
+    3.400541392514093,
+    3.607029557631079
+   ],
+   "fold_range_ref": [
+    4.018599603234362,
+    4.214624343437028
+   ],
+   "share_draws_ref_ge_test": 1.0,
+   "share_draws_test_gt_ref": 0.0
+  },
+  "pool": {
+   "mean_test": 2.6317782868772293,
+   "mean_ref": 2.5862812649884495,
+   "fold_means_test": [
+    2.6984,
+    2.5696,
+    2.5991,
+    2.6625,
+    2.6293
+   ],
+   "fold_means_ref": [
+    2.6397,
+    2.5374,
+    2.5485,
+    2.6625,
+    2.5433
+   ],
+   "fold_range_test": [
+    2.569571872194041,
+    2.698358890626387
+   ],
+   "fold_range_ref": [
+    2.537421645906692,
+    2.6625030805332934
+   ],
+   "share_draws_ref_ge_test": 0.38,
+   "share_draws_test_gt_ref": 0.62
+  },
+  "all": {
+   "mean_test": 5.029078131010811,
+   "mean_ref": 5.00807950945087,
+   "fold_means_test": [
+    5.1572,
+    4.9399,
+    5.0313,
+    4.9931,
+    5.024
+   ],
+   "fold_means_ref": [
+    5.069,
+    4.9241,
+    4.9262,
+    5.0704,
+    5.0508
+   ],
+   "fold_range_test": [
+    4.9399035540099785,
+    5.157161739914516
+   ],
+   "fold_range_ref": [
+    4.924062198261367,
+    5.0703821454677
+   ],
+   "share_draws_ref_ge_test": 0.4533333333333333,
+   "share_draws_test_gt_ref": 0.5466666666666666
+  }
+ },
+ "sanity_vs_archived_2PT": {
+  "archived_mean_ref": 4.101129448578807,
+  "recomputed_mean_ref": 4.101129448578807,
+  "archived_mean_test": 3.5216956795931598,
+  "recomputed_mean_test": 3.5216956795931598,
+  "archived_share_ref_ge_test": 0.995,
+  "recomputed_share_ref_ge_test": 0.995
+ },
+ "sanity_reproduced": true
+}

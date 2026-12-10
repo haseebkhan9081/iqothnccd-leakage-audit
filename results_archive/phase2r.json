@@ -1,0 +1,471 @@
+{
+  "seed": 42,
+  "n_folds": 5,
+  "data": {
+    "n_images": 1097,
+    "n_groups": 117
+  },
+  "random_groups": {
+    "n_groups": 117,
+    "mean_size": 9.376068376068377,
+    "max_size": 54
+  },
+  "protocol_check": {
+    "image-level": {
+      "similarity_groups_spanning": [
+        80,
+        79,
+        75,
+        80,
+        79
+      ],
+      "random_groups_spanning": [
+        80,
+        75,
+        83,
+        78,
+        81
+      ]
+    },
+    "random-grouped": {
+      "similarity_groups_spanning": [
+        76,
+        79,
+        83,
+        76,
+        73
+      ],
+      "random_groups_spanning": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "similarity-grouped": {
+      "similarity_groups_spanning": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "random_groups_spanning": [
+        82,
+        79,
+        80,
+        75,
+        72
+      ]
+    }
+  },
+  "per_fold": [
+    {
+      "accuracy": 0.8772727272727273,
+      "balanced_accuracy": 0.8966204049235289,
+      "macro_f1": 0.8486223420185685,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.3507355451583862
+    },
+    {
+      "accuracy": 0.8954545454545455,
+      "balanced_accuracy": 0.9037698412698413,
+      "macro_f1": 0.8499538005329055,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.27667232354482
+    },
+    {
+      "accuracy": 0.91324200913242,
+      "balanced_accuracy": 0.9263004398546567,
+      "macro_f1": 0.8792579121517518,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.3567646106084188
+    },
+    {
+      "accuracy": 0.8584474885844748,
+      "balanced_accuracy": 0.8770677949894817,
+      "macro_f1": 0.8050078247261346,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.2938549598058064
+    },
+    {
+      "accuracy": 0.908675799086758,
+      "balanced_accuracy": 0.9254039969401414,
+      "macro_f1": 0.8943128865935884,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.2762351433436077
+    },
+    {
+      "accuracy": 0.8909090909090909,
+      "balanced_accuracy": 0.9061580232632864,
+      "macro_f1": 0.8456543459734472,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.2771547158559164
+    },
+    {
+      "accuracy": 0.8954545454545455,
+      "balanced_accuracy": 0.909643461768562,
+      "macro_f1": 0.8869902027796764,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.2629915952682496
+    },
+    {
+      "accuracy": 0.9178082191780822,
+      "balanced_accuracy": 0.9287927744081023,
+      "macro_f1": 0.884674283018232,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.283666161696116
+    },
+    {
+      "accuracy": 0.9360730593607306,
+      "balanced_accuracy": 0.9292189921672067,
+      "macro_f1": 0.9027101412643582,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.2943560600280761
+    },
+    {
+      "accuracy": 0.8904109589041096,
+      "balanced_accuracy": 0.9046174273447001,
+      "macro_f1": 0.8501243026922144,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.2862621665000915
+    },
+    {
+      "accuracy": 0.6409090909090909,
+      "balanced_accuracy": 0.5728932057057057,
+      "macro_f1": 0.5470802944097172,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.2885326902071634
+    },
+    {
+      "accuracy": 0.8772727272727273,
+      "balanced_accuracy": 0.7537644551584389,
+      "macro_f1": 0.7536420322679865,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.3334738731384277
+    },
+    {
+      "accuracy": 0.6621004566210046,
+      "balanced_accuracy": 0.6510869565217391,
+      "macro_f1": 0.6342283272283272,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.355314846833547
+    },
+    {
+      "accuracy": 0.6986301369863014,
+      "balanced_accuracy": 0.6283887722335627,
+      "macro_f1": 0.6057720057720059,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.314901101589203
+    },
+    {
+      "accuracy": 0.6027397260273972,
+      "balanced_accuracy": 0.6504731245732124,
+      "macro_f1": 0.5772300063426167,
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.2946463267008463
+    },
+    {
+      "accuracy": 0.9545454545454546,
+      "balanced_accuracy": 0.9574300150454325,
+      "macro_f1": 0.9334155907559888,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9431547363599142
+    },
+    {
+      "accuracy": 0.9318181818181818,
+      "balanced_accuracy": 0.8650793650793651,
+      "macro_f1": 0.8804194885393152,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9525203029314677
+    },
+    {
+      "accuracy": 0.9178082191780822,
+      "balanced_accuracy": 0.8560073627844712,
+      "macro_f1": 0.8702681288299603,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.950504191716512
+    },
+    {
+      "accuracy": 0.958904109589041,
+      "balanced_accuracy": 0.9155311723082807,
+      "macro_f1": 0.9227827379063936,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.924600319067637
+    },
+    {
+      "accuracy": 0.958904109589041,
+      "balanced_accuracy": 0.9513888888888888,
+      "macro_f1": 0.9576117010619115,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.924263636271159
+    },
+    {
+      "accuracy": 0.9181818181818182,
+      "balanced_accuracy": 0.7770178651757599,
+      "macro_f1": 0.8005406704313348,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9544764002164206
+    },
+    {
+      "accuracy": 0.8863636363636364,
+      "balanced_accuracy": 0.8776339405048307,
+      "macro_f1": 0.8542481084489282,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9532803575197855
+    },
+    {
+      "accuracy": 0.954337899543379,
+      "balanced_accuracy": 0.9367477278309998,
+      "macro_f1": 0.932017582175237,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.940430748462677
+    },
+    {
+      "accuracy": 0.954337899543379,
+      "balanced_accuracy": 0.9012440682313709,
+      "macro_f1": 0.9151762600038462,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.9059409260749818
+    },
+    {
+      "accuracy": 0.9406392694063926,
+      "balanced_accuracy": 0.8844991685900777,
+      "macro_f1": 0.9022219189403331,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.897251848379771
+    },
+    {
+      "accuracy": 0.7772727272727272,
+      "balanced_accuracy": 0.5859375,
+      "macro_f1": 0.5555233494363929,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 0,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9575047930081686
+    },
+    {
+      "accuracy": 0.8545454545454545,
+      "balanced_accuracy": 0.6878384515948713,
+      "macro_f1": 0.6837175091131327,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 1,
+      "n_train": 877,
+      "n_test": 220,
+      "minutes": 1.9567335367202758
+    },
+    {
+      "accuracy": 0.8356164383561644,
+      "balanced_accuracy": 0.66256038647343,
+      "macro_f1": 0.6513978797260531,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 2,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.948636277516683
+    },
+    {
+      "accuracy": 0.7945205479452054,
+      "balanced_accuracy": 0.8005778825401095,
+      "macro_f1": 0.7280066053314461,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 3,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.9209601720174154
+    },
+    {
+      "accuracy": 0.6164383561643836,
+      "balanced_accuracy": 0.5797970929665398,
+      "macro_f1": 0.5324904281919051,
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "fold": 4,
+      "n_train": 878,
+      "n_test": 219,
+      "minutes": 1.9085530877113341
+    }
+  ],
+  "summary": [
+    {
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "image-level",
+      "acc": 0.8906,
+      "acc_sd": 0.0228,
+      "bal": 0.9058,
+      "bal_sd": 0.0207,
+      "f1": 0.8554
+    },
+    {
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "random-grouped",
+      "acc": 0.9061,
+      "acc_sd": 0.0202,
+      "bal": 0.9157,
+      "bal_sd": 0.0123,
+      "f1": 0.874
+    },
+    {
+      "architecture": "EfficientNetB0 (pretrained)",
+      "protocol": "similarity-grouped",
+      "acc": 0.6963,
+      "acc_sd": 0.1069,
+      "bal": 0.6513,
+      "bal_sd": 0.0655,
+      "f1": 0.6236
+    },
+    {
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "image-level",
+      "acc": 0.9444,
+      "acc_sd": 0.0186,
+      "bal": 0.9091,
+      "bal_sd": 0.0472,
+      "f1": 0.9129
+    },
+    {
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "random-grouped",
+      "acc": 0.9308,
+      "acc_sd": 0.0289,
+      "bal": 0.8754,
+      "bal_sd": 0.0596,
+      "f1": 0.8808
+    },
+    {
+      "architecture": "ResNet50 (pretrained)",
+      "protocol": "similarity-grouped",
+      "acc": 0.7757,
+      "acc_sd": 0.0942,
+      "bal": 0.6633,
+      "bal_sd": 0.09,
+      "f1": 0.6302
+    }
+  ],
+  "decomposition": {
+    "EfficientNetB0 (pretrained)": {
+      "image_level": 0.9058324955955299,
+      "random_grouped": 0.9156861357903715,
+      "similarity_grouped": 0.6513213028385317,
+      "total_gap": 0.2545111927569982,
+      "blocking_component": -0.009853640194841584,
+      "duplication_component": 0.26436483295183977,
+      "duplication_share": 1.0387159404979476
+    },
+    "ResNet50 (pretrained)": {
+      "image_level": 0.9090873608212877,
+      "random_grouped": 0.8754285540666078,
+      "similarity_grouped": 0.6633422627149902,
+      "total_gap": 0.24574509810629752,
+      "blocking_component": 0.033658806754679915,
+      "duplication_component": 0.2120862913516176,
+      "duplication_share": 0.863033659617004
+    }
+  }
+}

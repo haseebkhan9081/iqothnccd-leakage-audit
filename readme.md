@@ -1,35 +1,60 @@
 # iqothnccd-leakage-audit
 
-Code and frozen artefacts for a study of **near-duplicate leakage in the
-IQ-OTH/NCCD lung cancer benchmark**, and of a segmentation-then-classification
-pipeline built on it.
+Code, frozen splits and archived results for the preprint **"Near-Duplicate
+Leakage in the IQ-OTH/NCCD Lung CT Benchmark: A Fixed-Test Audit"** (version 3,
+Zenodo concept DOI [10.5281/zenodo.22932024](https://doi.org/10.5281/zenodo.22932024),
+which always resolves to the latest version).
 
-Headline findings, each reproduced by a notebook below:
+The paper is the authoritative statement of every result, its interval and its
+scope. In brief, as stated in its abstract:
 
-- Under the image-level partition conventional on this benchmark, **41% of the
-  training set is a near-duplicate (cosine ≥ 0.98) of some test image**.
-- Deleting those images from training alone, with the test folds held
-  byte-identical, costs more balanced accuracy than an equally sized random
-  deletion (20 draws per fold) in every fold of three conditions: **0.081 for
-  EfficientNet-B0 at 0.98 (95% CI 0.053 to 0.109)** and **0.149 at 0.94 (0.042
-  to 0.256)**, both established after correction for fold dependence and
-  multiple testing, and 0.054 for ResNet50 at 0.98, not established. All runs
-  in one execution session (a first attempt, resumed across sessions, is
-  described in the paper).
-- For ResNet50 at 0.98, deleting near-duplicates of an *unscored* held-out set
-  drawn like the test fold has no detectable cost (-0.009, 95% CI -0.033 to
-  0.016), even though those images are slightly more typical, which leaves a
-  cost specific to the scored set of **0.067 (95% CI 0.034 to 0.100)** over 40
-  reference sets per fold. This control was run on a condition whose
-  deduplication cost is not itself established. The paper describes its
-  overall result as *consistent with* near-duplicate leakage.
-- The 24 to 37 point gap between image-level and grouped evaluation is an
-  observed difference between two evaluation settings, which also differ in
-  class composition, not the size of the leakage effect.
-- **A recovered group count matching a documented case count is almost no
-  evidence that patients were recovered**: scored against real identity on MSD
-  Task06_Lung, the procedure returns 65 groups against 63 true cases at 0.022
-  pairwise precision.
+- Under the image-level split, **41% of training images have a near-duplicate
+  in the test set** (thumbnail cosine >= 0.98).
+- Deleting these near-duplicates from training only, with the test folds held
+  fixed, costs more balanced accuracy, in point estimate, than the average
+  equally sized random deletion in every fold of three conditions
+  (EfficientNet-B0 at two thresholds, ResNet50 at one). For EfficientNet-B0 the
+  cost at 0.98 (0.081) is established by a corrected parametric test and
+  survives a class-matched control, but its typicality control is
+  inconclusive. For ResNet50, deleting the test fold's near-duplicates costs
+  0.067 more than deleting a never-scored held-out set's, but its own deletion
+  cost is not established (p = 0.12 before or after Holm correction).
+- **No architecture passes both the Holm-corrected deletion test and the
+  typicality control at 0.98**, the only threshold at which the control was
+  run, so the results are consistent with leakage, not proof of it.
+- On MSD Task06_Lung, where identity is known, the count-matched threshold
+  gave 65 groups for 63 cases, but pairwise precision was 0.022. A matching
+  group count is not evidence that patients were recovered.
+
+## What is here
+
+| path | contents |
+|---|---|
+| `FYP_*.ipynb` | One notebook per experiment phase (tables below) |
+| `split_seed42.csv` | Frozen partition the IQ-OTH/NCCD notebooks read |
+| `results_archive/` | Archived result files written by the notebooks (`phase*.json`, per-run `*_rows.csv`), plus corrected statistics (`*_corrected_stats.json`) |
+| `colab_e2/dl/` | Class-matched control (Phase 2NC): per-run rows and summary |
+| `phase2pe_merged/` | Typicality control (Phase 2PE): both shards merged, with the analysis output |
+| `merge_phase2pe.py` | Merges the two Phase 2PE shards and runs the notebook's own analysis |
+| `paper/` | Scripts that recompute the paper's statistics from the archived files, the figure scripts and figures, and the paper's LaTeX text |
+
+## Checking the numbers
+
+Every number in the paper, apart from figures quoted from cited sources, is
+computed from the files above. To check them:
+
+```
+cd paper
+python verify_numbers.py                 # compares every claimed figure with the archive; prints ALL NUMBERS VERIFIED
+python recompute_stats.py                # protocol comparison statistics (Section 7, Appendix D)
+python dedup_stats.py                    # deletion-test statistics
+cd analysis_round17 && python protocol_tests_df4.py          # protocol tests with k-1 = 4 degrees of freedom
+cd ../analysis_round22 && python classmatched_first_session.py  # class-matched control, first session only
+```
+
+`analysis_round8/recompute_typicality_density.py` recomputes the typicality
+density check; it needs the dataset images, so its output is stored beside it.
+Each `analysis_round*` folder holds its script's saved output for comparison.
 
 ## Notebooks
 
@@ -70,6 +95,19 @@ class labels and group membership. Note that Phase 2X draws its own five-fold
 partitions from it rather than using its stored splits, and Phase 2G runs on MSD
 and does not read it at all. Columns:
 `file`, `label`, `y`, `group`, `split`, `split_grouped`.
+
+### Version 3, December 2026
+
+Added for version 3. As the paper states, the class-matched and typicality
+controls were not committed here before they were run; they are published now
+so every result can be traced. 2E and 2F are CPU measurements with no training.
+
+| notebook / file | what it does |
+|---|---|
+| `FYP_Phase2E_NearDuplicateAudit.ipynb` | CPU only. Share of training images with a near-duplicate in the test fold, example near-duplicate pairs, and a second similarity measure (`results_archive/phase2e.json`) |
+| `FYP_Phase2F_FileOrderCheck.ipynb` | CPU only. Rebuilds the file-order blocks of a public repository and measures their near-duplicate contact (`phase2f.json`) |
+| `FYP_Phase2NC_colab_full.ipynb` | Class-matched random control for the deletion test, run on Colab (`colab_e2/dl/`) |
+| `FYP_Phase2PE_shardA.ipynb`, `FYP_Phase2PE_colab_shardB.ipynb` | Typicality control in two shards (Kaggle, Colab), merged with `merge_phase2pe.py` (`phase2pe_merged/`) |
 
 ## Releases
 

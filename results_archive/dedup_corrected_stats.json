@@ -1,0 +1,59 @@
+{
+ "method": "paired per-fold difference-of-differences; Nadeau-Bengio inflation with rho=n_test/n_train computed per condition; Holm across the six tests",
+ "effects": {
+  "phase2n/EfficientNetB0 (pretrained)": {
+   "rho": 0.4251,
+   "effect": 0.0729,
+   "sd": 0.0999,
+   "ci_low": -0.1465,
+   "ci_high": 0.2923,
+   "p": 0.40862,
+   "p_holm": 0.52204
+  },
+  "phase2n/ResNet50 (pretrained)": {
+   "rho": 0.4251,
+   "effect": 0.0762,
+   "sd": 0.012,
+   "ci_low": 0.0497,
+   "ci_high": 0.1026,
+   "p": 0.00133,
+   "p_holm": 0.00663
+  },
+  "phase2t/0.9": {
+   "rho": 1.036,
+   "effect": 0.1448,
+   "sd": 0.0786,
+   "ci_low": -0.0979,
+   "ci_high": 0.3875,
+   "p": 0.17303,
+   "p_holm": 0.5191
+  },
+  "phase2t/0.94": {
+   "rho": 0.7174,
+   "effect": 0.1986,
+   "sd": 0.0196,
+   "ci_low": 0.1465,
+   "ci_high": 0.2506,
+   "p": 0.00045,
+   "p_holm": 0.0027
+  },
+  "phase2t/0.96": {
+   "rho": 0.5709,
+   "effect": 0.141,
+   "sd": 0.0669,
+   "ci_low": -0.0221,
+   "ci_high": 0.3041,
+   "p": 0.0743,
+   "p_holm": 0.29721
+  },
+  "phase2t/0.98": {
+   "rho": 0.4251,
+   "effect": 0.0775,
+   "sd": 0.075,
+   "ci_low": -0.0871,
+   "ci_high": 0.2421,
+   "p": 0.26102,
+   "p_holm": 0.52204
+  }
+ }
+}

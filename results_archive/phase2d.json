@@ -1,0 +1,65 @@
+{
+  "seed": 42,
+  "config": {
+    "img_size": 256,
+    "seg_threshold": 0.97,
+    "min_component_voxels": 8,
+    "hu_level": -600,
+    "hu_width": 1500,
+    "subset": "subset0 only (89/888 scans)"
+  },
+  "data": {
+    "n_scans": 89,
+    "n_nodules": 112,
+    "scans_with_nodules": 67
+  },
+  "coord_check": {
+    "inside": 8,
+    "outside": 0,
+    "non_identity_direction_in_10": 0
+  },
+  "detections": {
+    "kept": 3080,
+    "per_scan": 34.60674157303371,
+    "dropped_below_min_size": 810
+  },
+  "matching": {
+    "gt_nodules": 112,
+    "nodules_hit": 53,
+    "max_sensitivity": 0.4732142857142857,
+    "total_detections": 3080
+  },
+  "froc": {
+    "0.125": 0.026785714285714284,
+    "0.25": 0.07142857142857142,
+    "0.5": 0.09821428571428571,
+    "1": 0.10714285714285714,
+    "2": 0.14285714285714285,
+    "4": 0.23214285714285715,
+    "8": 0.2857142857142857
+  },
+  "CPM": 0.13775510204081634,
+  "max_fppi_reached": 34.01123595505618,
+  "sensitivity_by_size": {
+    "(3, 5]": {
+      "sensitivity": 0.235,
+      "n_nodules": 17
+    },
+    "(5, 8]": {
+      "sensitivity": 0.407,
+      "n_nodules": 54
+    },
+    "(8, 12]": {
+      "sensitivity": 0.636,
+      "n_nodules": 22
+    },
+    "(12, 20]": {
+      "sensitivity": 0.647,
+      "n_nodules": 17
+    },
+    "(20, 100]": {
+      "sensitivity": 1.0,
+      "n_nodules": 2
+    }
+  }
+}

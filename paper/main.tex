@@ -1,0 +1,1467 @@
+\documentclass[arxiv]{melba} %
+\usepackage{amsmath,amsfonts}
+\graphicspath{{figures/}}
+\usepackage{xurl}
+\usepackage{etoolbox}
+\usepackage[section,above,below]{placeins}
+\usepackage{float}
+\setlength{\headheight}{22pt}
+\makeatletter
+\patchcmd{\@maketitle}{Article informations}{Article information}{}{\typeout{WARNING: title-block patch failed}}
+\makeatother
+
+\newcommand{\PENDING}[1]{\textcolor{red}{[PENDING: #1]}}
+
+\melbaid{}
+\doi{}
+\melbaauthors{Haseeb}
+\email{haseebkhan160902@gmail.com}
+\volume{4}
+\firstpageno{1}
+\melbayear{2026}
+\datesubmitted{2026-12}
+\datepublished{2026-12}
+
+\ShortHeadings{Near-duplicate leakage in IQ-OTH/NCCD}{Haseeb}
+
+\title{Near-Duplicate Leakage in the IQ-OTH/NCCD Lung CT Benchmark:\ A Fixed-Test Audit}
+
+\author{\name Haseeb\aff{1}\orcid{0009-0002-9733-1633}}
+\affiliations{\num 1 \addr Independent Researcher, Karachi, Pakistan}
+
+\abstract{%
+Near-duplicates crossing a train/test split can inflate benchmark accuracy.
+They can be audited without patient identifiers: hold the test set fixed, delete
+near-duplicates from training only, and compare with equally sized random deletions.
+On IQ-OTH/NCCD lung CT, \textbf{41\% of
+training images have a near-duplicate} in the test set under the image-level split (thumbnail cosine $\ge 0.98$).
+Deleting these near-duplicates costs more balanced accuracy, in point estimate, than the average random deletion in every fold of three
+conditions (EfficientNet-B0 at two thresholds, ResNet50 at one). For EfficientNet-B0 the cost at $0.98$ ($0.081$) is established by a corrected parametric test and survives a
+class-matched control, but its typicality control, which deletes a never-scored held-out set's
+near-duplicates to test whether removing typical images costs accuracy, is
+inconclusive. For ResNet50, deleting the
+test fold's near-duplicates costs $0.067$ more than deleting the held-out set's, but its own deletion
+cost is not established ($p = 0.12$ before or after Holm correction).
+\textbf{No architecture passes both the Holm-corrected deletion test and the typicality control at $0.98$}, the only threshold at which the control was run, so the
+results are consistent with leakage, not proof of it. On the Medical Segmentation Decathlon (MSD) lung task, where identity is
+known, the count-matched threshold gave 65 groups for 63 cases, but
+pairwise precision (same-group slice pairs from one case) was $0.022$. Restricted to the
+IQ-OTH/NCCD threshold grid, the rule picks $0.90$ on MSD (precision $0.384$, 293
+groups). The deletion experiments use one classification dataset and five folds; MSD is only
+a grouping check. Code and data are public.}
+
+\keywords{data leakage, near-duplicate images, benchmark audit, lung CT, IQ-OTH/NCCD, evaluation protocol}
+
+\begin{document}
+\emergencystretch=3em
+\twocolumn[\maketitle]
+
+\section{Introduction}
+\label{sec:intro}
+
+\enluminure{C}{omputer-aided} diagnosis of lung disease from computed tomography has attracted
+sustained attention, and public CT collections let small groups train and evaluate deep models
+without institutional data access. The IQ-OTH/NCCD dataset \citep{alyasriy2020} is one such
+reference point for three-class classification into benign, malignant and normal cases.
+Reported accuracies on it are high, frequently above 98\% (five of the eight studies surveyed in
+Appendix~\ref{app:survey}) and in several cases close to 100\%.
+
+The dataset contains 1097 images in the copy used here, reported to come from 110 cases, so each case
+contributes roughly ten axial slices. Adjacent slices of one patient can be near-duplicates of one
+another. If such a collection is split image by image, slices of the same patient can fall in
+both the training and the test partition. The consequences of this class of error are well
+documented in medical imaging \citep{yagis2021leakage,ashames2023fair} and across empirical
+disciplines \citep{kapoor2023leakage}. On IQ-OTH/NCCD, recent work has begun to compare
+evaluation protocols using proxies for patient grouping, such as file-order or released slice
+order against shuffled assignment \citep{ferdous2026leakage,rojas2026bias}, file-order blocks released in
+code \citep{lafta2026benchmark}, or patient-level results \citep{ahmad2026leakagefree}, although the public release carries no
+patient identifier against which such a grouping could be checked. What has not,
+to my knowledge, been reported on this dataset is the amount of near-duplication that crosses
+the conventional image-level split, or what removing it from training costs when the test set
+is held fixed.\footnote{This is version 3 of a preprint archived at Zenodo under the concept DOI
+\href{https://doi.org/10.5281/zenodo.22932024}{10.5281/zenodo.22932024}, which covers all versions; version 2 is \href{https://doi.org/10.5281/zenodo.23410909}{10.5281/zenodo.23410909}. It revises and restructures version 2 and has not been
+peer reviewed.}
+
+This paper is a measurement study of that question. It is also a study of how far one can trust
+a recovered patient grouping on a dataset that carries no identifiers. Because the near-duplicate
+detector follows the form and threshold of a recent audit of brain MRI benchmarks
+\citep{vangala2026contamination}, I claim no new detection method; the contributions are the
+measurements on this dataset and the adaptation to it of a size-matched deletion design with random, class-matched and typicality controls.
+
+\subsection*{Contributions}
+\begin{enumerate}\itemsep2pt
+ \item \textbf{A measurement of cross-split near-duplication on IQ-OTH/NCCD.} Using a zero-mean
+   normalised-correlation criterion on $64\times64$ thumbnails, with the form and threshold of
+   \citet{vangala2026contamination}, I find that 41\% of training images have a
+   near-duplicate (similarity $\ge 0.98$) among the test images under the image-level partition.
+   This needs no assumption about patient identity. Example pairs and a check with three other
+   similarity measures are shown (Sections~\ref{sec:data} and~\ref{sec:dedup}).
+ \item \textbf{A fixed-test deletion experiment with a random-deletion null.} I delete
+   near-duplicates from the training set only, keep every test fold byte-identical, and compare
+   with 20 equally sized random deletions per fold, with a class-matched variant and a typicality
+   control that deletes the near-duplicates of an unscored held-out set. Related size-matched
+   designs exist for brain MRI \citep{huang2026nearduplicate}, and other audits remove duplicates
+   from the test side \citep{vangala2026contamination,asare2026benchmarking}. To my knowledge this
+   specific design has not been applied to IQ-OTH/NCCD.
+   For EfficientNet-B0 the deletion cost survives a class-matched control at both thresholds.
+   \textbf{No architecture passes both the Holm-adjusted deletion test of Table~\ref{tab:dedup}
+   and the typicality control at $0.98$}, the only threshold at which the control was run.
+   EfficientNet-B0 shows a deletion cost ($+0.081$ at $0.98$, $+0.149$ at $0.94$) that is established
+   under the Nadeau--Bengio corrected \citep{nadeau2003inference}, Holm-adjusted \citep{holm1979simple} test
+   (Holm-adjusted $p < 0.05$ and 95\% interval above zero), but its typicality control, run at $0.98$ only, which compares
+   this cost with that of deleting an unscored set's near-duplicates, is inconclusive (excess, the scored-set cost minus the unscored-set cost, $+0.050$,
+   95\% CI $-0.003$ to $+0.103$). These verdicts rest on the parametric test: an exact two-sided sign-flip test on
+   five folds cannot return $p$ below $0.0625$. The reported deletion
+   run is a single-session rerun, decided after a first attempt (Section~\ref{sec:dedup}).
+   ResNet50 gives a different pattern of verdicts, though its estimates are not shown to differ from EfficientNet-B0's: a typicality excess of $+0.067$ ($+0.034$ to $+0.100$), but a
+   deletion cost of $+0.054$ whose interval ($-0.022$ to $+0.131$) includes zero, so it is not
+   established in the test of Table~\ref{tab:dedup} ($p = 0.12$ before or after Holm correction). The scored arm of the
+   typicality run, on a different pool, gives $+0.059$ with an unadjusted interval
+   ($+0.008$ to $+0.110$) that excludes zero, but that arm was not a pre-specified test and no verdict
+   rests on it. The results are therefore reported as consistent with leakage.
+ \item \textbf{A test of similarity-based grouping against known identity.} On Medical Segmentation Decathlon (MSD) Task06\_Lung
+   \citep{antonelli2022msd}, where case identity is known, the count-matching rule that selected my grouping threshold,
+   over a grid reaching below the one used on IQ-OTH/NCCD, picks $0.85$ and returns 65 groups for
+   63 cases at pairwise precision $0.022$; restricted to the IQ-OTH/NCCD grid it picks $0.90$
+   (293 groups, precision $0.384$). Matching the number of groups
+   to the number of cases therefore does not show that the groups are patients. Patient identifiers have been recovered by source matching for brain MRI
+   \citep{vangala2026contamination,asare2026benchmarking}; I am not aware of a test of a
+   count-matched threshold rule against known identity on a slice-derived dataset. A second
+   check rebuilds the file-order blocks used in a public repository \citep{lafta2026benchmark}
+   and measures what share of non-test images still have a near-duplicate in the test fold.
+ \item \textbf{An observed protocol gap, with its limits stated.} For the three pretrained
+   architectures under the main training regime (the two CNNs with their last 20 layers trainable;
+   ViT-B/16 effectively fully fine-tuned, because an intended partial unfreeze did not take effect; Appendix~\ref{app:stats}), which are the only three of the five tested
+   that learn the task, and across five folds, balanced
+   accuracy is 24 to 37 points higher under the image-level protocol than
+   under a protocol grouped by recovered similarity (26 to 34 under a second fold construction, Section~\ref{sec:cv}); with a frozen ViT-B/16 backbone the difference is 9.7 points. I report this as a difference between two
+   evaluation settings, not as the size of the leakage effect, because the grouped folds depart
+   from the population class mix by up to 20.2 points.
+\end{enumerate}
+Sections~\ref{sec:data} to~\ref{sec:cv} report these in order. A random-grouping arm, the
+deduplication threshold sweep, a survey of reporting on this dataset, the statistics of the protocol comparison
+and a session check are in the appendices.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Data leakage and duplicates in medical imaging}
+
+Slice-level partitioning of volumetric data is a known source of inflated accuracy. Yagis et
+al.\ \citeyearpar{yagis2021leakage} partitioned three-dimensional MRI volumes at the level of
+two-dimensional slices rather than subjects and found that test accuracy rose by 29 to 55
+percentage points across four datasets, most strongly on small collections; on data with shuffled
+labels a slice-level partition still produced roughly 96\% accuracy, against 50\% under a
+subject-level partition. Ashames et al.\ \citeyearpar{ashames2023fair} report test accuracy of
+0.98 to 0.99 under an image-level split of augmented LIDC-IDRI nodule images against 0.69 to 0.74
+under a patient-wise split, with the image-level models failing on a challenge set of new
+patients. Kapoor and Narayanan \citeyearpar{kapoor2023leakage} surveyed leakage across 17
+disciplines and place duplicates in the data in their taxonomy as [L1.4], where, in their words,
+``the same data could exist in the training set and the test set''. I follow their taxonomy.
+
+Three recent audits, all on brain MRI, measure duplication directly.
+Vangala et al.\ \citeyearpar{vangala2026contamination} find that 28.8\% of one corpus's test
+images have a near-twin in training under a $64\times64$ normalised-correlation criterion at
+0.98, recover patient identifiers by matching to the source release (95.5\% of traceable test
+images share a patient with training), and report that removing the leaked test images leaves
+balanced accuracy essentially unchanged ($-0.009$). Asare \citeyearpar{asare2026benchmarking}
+reports that 569 of 1,600 test images (35.6\%) have a verified near-duplicate in training,
+identifies shared-patient test images by matching to a source release that carries patient
+identifiers, and reports that excluding both lowers accuracy by 3.5 to 4.2 points.
+Huang et al.\ \citeyearpar{huang2026nearduplicate} hold the BRISC2025 test set fixed and compare
+size-matched training sets in which test-linked near-duplicates are retained or screened out;
+they report a difference of $+0.026$ in accuracy (95\% interval 0.021 to 0.032).
+None of these works use IQ-OTH/NCCD. Vangala et al.\ and Asare remove images on the test side;
+Huang et al.\ compare size-matched training sets that retain or screen out test-linked
+near-duplicates, the design closest to mine. Because the datasets, models and screening
+procedures differ, their effects on accuracy are not directly comparable with the
+training-side deletion cost measured here.
+
+\subsection{IQ-OTH/NCCD}
+
+The public release carries no patient identifier. Ferdous \citeyearpar{ferdous2026leakage}
+compares shuffled and file-order splits and reports a mean difference of 7.5 points across
+three seeds (95.80\% against 88.29\%), stating that the file-order split is not patient-level.
+The patient-level benchmark repository of Lafta \citeyearpar{lafta2026benchmark} reports 87.84\%
+accuracy for EfficientNetB0 under grouped cross-validation, against up to 99.5\% that the repository cites from the
+literature. Its released manifest lists one identifier per image, and the groups used in the code
+are formed by sorting files by the number in the file name and cutting each class into consecutive blocks of 8 (normal), 8
+(benign) and 14 (malignant) images; Section~\ref{sec:fileorder} tests that construction against image similarity.
+Ahmad et al.\ \citeyearpar{ahmad2026leakagefree} report patient-level accuracy of 81.3 to 83.1\%
+for three architectures and a gap to slice-wise splitting (the limit on verifying patient-level
+partitions of this release, Appendix~\ref{app:survey}, applies here too); Rojas and Madanian
+\citeyearpar{rojas2026bias} compare the released slice order with shuffled assignment on this
+dataset.
+Other authors state that an image-level split was
+necessary because identifiers are absent and caution that their results may be inflated
+\citep{appsci2026ensemble}. %
+A convenience survey of eight full-text studies of this dataset
+(Appendix~\ref{app:survey}) finds that seven do not report partitioning at the patient level and
+one reports it without saying how.
+
+The present paper differs from these in three ways. It reports how much near-duplication crosses
+the conventional split on this dataset; it measures a training-side deletion cost against random
+and class-matched random deletions with a typicality control; and it tests a similarity-based
+grouping, and a file-order grouping, against known identity or against image similarity. It does
+not claim priority for the observation that image-level splits of this dataset are risky, which
+earlier work states.
+
+\section{Data and Similarity Measure}
+\label{sec:data}
+
+\subsection{IQ-OTH/NCCD}
+Classification experiments use the IQ-OTH/NCCD lung cancer dataset \citep{alyasriy2020}, obtained
+from the public Kaggle mirror \url{https://www.kaggle.com/datasets/hamdallak/the-iqothnccd-lung-cancer-dataset}, downloaded
+8 August 2026. The copy used here contains \textbf{1097 axial CT images} in three classes: 561
+malignant, 416 normal and 120 benign. No case or
+patient label is distributed, so a patient-level partition cannot be built directly.
+The dataset circulates in more than one size: the paper introducing it describes 1190 images from
+110 cases, whereas the mirror used here contains 1097, a difference of 93 images. \citet{plosone2023eosa} describe the 1097-image version as drawn from 110 cases. I take the
+case count of \textbf{110} as reported; it is not verified from the images. I state the
+source and count so that comparisons between reported accuracies are comparisons of like with like.
+
+\subsection{Similarity and near-duplicates}
+\label{sec:similarity}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_neardup_pairs.png}
+\caption{Ten test and training pairs from fold 0 of the image-level partition, two random pairs
+per similarity band plus two pairs with different labels (right of the bottom row). Each panel
+gives the thumbnail cosine $S$. The sample used seed 42; file names are listed in the notebook
+output (\texttt{results\_archive/phase2e.json}).}
+\label{fig:pairs}
+\end{figure*}
+Each image is reduced to a $64\times64$ greyscale thumbnail, mean-centred and normalised to unit
+length, and the cosine similarity $S$ between all pairs is computed. This is the
+zero-mean normalised cross-correlation criterion of Vangala et
+al.\ \citeyearpar{vangala2026contamination}, used with the same $0.98$ threshold. Two images are
+\emph{near-duplicates} when $S \ge 0.98$. Folds are a shuffled, stratified five-fold split with seed 42; all image-level results use these folds.
+
+Figure~\ref{fig:pairs} shows ten train and test pairs from fold 0: eight drawn with a fixed seed from
+four bands of similarity, plus two pairs with different labels. Of the 220 test images in fold 0, 134 have a training image at
+$S \ge 0.99$, 47 in $[0.98, 0.99)$, 30 in $[0.94, 0.98)$ and 4 in $[0.90, 0.94)$ as their best
+match, and the remaining 5 have none at $S \ge 0.90$. Pairs at or above 0.98 are mostly neighbouring file numbers that look like the same scan
+position; pairs between 0.90 and 0.94 still show the same anatomy but differ visibly in
+positioning and framing. Six pairs among all 1097 images have $S \ge 0.98$ and carry different
+labels (6 of 1664 such pairs, 0.36\%), all of them benign against normal; across the five
+image-level folds such a pair falls across train and test 10 times in total
+(3, 0, 3, 3 and 1 per fold). If each case carries a single label, these pairs come from different
+cases or one image of the pair is mislabelled. If they come from different cases, $S \ge 0.98$ does
+not by itself imply a shared case; if one image is mislabelled, the labels themselves carry error.
+
+
+\paragraph{Does the result depend on this similarity?} In each fold I removed the same number of
+training images as the cosine-0.98 criterion (352, 359, 336, 374 and 384 images) using three other
+measures: a 64-bit DCT perceptual hash, and the cosine of frozen ImageNet features of ResNet50 and
+EfficientNet-B0. The removed sets overlap with the cosine set at a Jaccard index of 0.68 (hash),
+0.71 (ResNet50 features) and 0.67 (EfficientNet-B0 features), against about 0.26 expected for
+random sets of the same size, and the cosine-removed images are also removed by the other measure
+in 80 to 83\% of cases. The measures therefore agree on most, not all, of the removed images. The
+hash threshold had many ties at its boundary (132 to 173 training images per fold), which I broke
+at random, so the hash figure carries that noise. I did not retrain under the other measures.
+Vangala et al.\ report, on brain MRI, that a 64-bit difference hash (a different hash from the DCT hash used here) flagged 93\% of a clean control where the
+correlation criterion flagged none; I did not test this on IQ-OTH/NCCD, so the agreement above is a
+robustness check, not a validation of either measure.
+
+\subsection{Similarity groups}
+\label{sec:grouping}
+For the protocol comparison of Section~\ref{sec:cv} I recover groups by thresholding $S$ at
+$0.90$ and taking connected components, giving \textbf{117} groups, against 110 reported cases.
+I call them \emph{similarity groups} and not pseudo-patients. The threshold was chosen by
+minimising the distance between the recovered count and the reported case count, and $0.90$ is
+the lowest value swept, so the sweep could not have contradicted the match: the agreement between
+117 and 110 is not independent evidence that case structure was recovered. Counted by majority
+class, the groups are 45 malignant, 27 benign and 45 normal, against a composition of 40,
+15 and 55 cases stated in the dataset description on the Kaggle mirror. %
+The images carry no patient identifier against which that composition could be checked, so it is an assumption and not a result: if it holds, benign appears over-split and normal under-recovered, which would make the recovery error
+correlated with class. Two of the 117 groups contain more than one class, which cannot
+correspond to a single case. The tally can be reproduced from \texttt{split\_seed42.csv}.
+
+\section{Direct Measurement: Deleting Near-Duplicates from Training}
+\label{sec:dedup}
+
+A change of partition does several things at once, so any attribution from it rests on argument.
+This section tests the near-duplicate account more directly. I keep the image-level partition
+exactly as the literature uses it, delete from the \emph{training} set every image that is a
+near-duplicate of some \emph{test} image, and retrain. \textbf{The test folds are byte-identical
+across arms}, so no grouping and no blocking is involved, and the test-set class distribution is
+fixed by construction.
+
+\subsection{How much is duplicated}
+The first observation needs no model. \textbf{Under the conventional image-level split, 41\% of
+the training set is a near-duplicate, at cosine $\ge 0.98$, of some test image}, ranging from
+38.3\% to 43.7\% across folds; at a 0.90 threshold it is 75.6\%. The direction differs from that of
+Vangala et al.\ \citeyearpar{vangala2026contamination}, who report the share of \emph{test} images
+with a near-twin in training. Averaged over the five folds, 78.4\% of test images have a training neighbour at
+$S \ge 0.98$ (82\% in fold 0, above), so the two readings of the same pairs are 41\% of training and
+78\% of test. Independently of any grouping, each image-level fold has 524 to 580 pairs at
+$S \ge 0.98$ that join a training and a test image, out of 1664 such pairs among all images; in the
+single stratified 70/15/15 train/validation/test image split of my first experiments (seed 42;
+the earlier comparison of Appendix~\ref{app:stats}), 773 of the 1664 cross a partition boundary.
+
+\subsection{Design}
+The metric is balanced accuracy, the mean of the three per-class recalls, unless stated otherwise.
+Deleting images shrinks the training set, and a smaller training set lowers accuracy on its own.
+Every deduplicated arm is therefore compared with a control that removes the same \emph{number}
+of training images at random. A single random deletion is a noisy reference: which images it
+removes moves balanced accuracy by 0.033 to 0.044 (the standard deviation of random draws within
+a fold, averaged over folds), comparable to the smallest effect in Table~\ref{tab:dedup} ($0.054$). I therefore draw the
+random deletion \textbf{20 times per fold}, which gives the distribution of the loss expected
+from a smaller training set alone, and retrain the fixed deduplicated (\emph{dedup}) training set under 5 seeds. The
+effect per fold is the mean of the random-deletion distribution minus the mean dedup score,
+summarised over the five folds with a Nadeau--Bengio corrected interval \citep{nadeau2003inference}
+($\rho = n_{\text{test}}/n_{\text{train}}$ of the deduplicated set, 0.43 at $0.98$ and 0.72 at $0.94$)
+and Holm correction \citep{holm1979simple} across the three conditions. Throughout the paper, Holm
+is applied within each family of tests (the three deletion conditions here, the two class-matched
+tests, the two typicality tests, the protocol comparison within each fold construction, the six
+single-draw deletion tests of Appendix~\ref{app:sweep}, and the fourteen tests of the frozen-backbone
+execution), not
+across families, and the Nadeau--Bengio correction is an approximate correction of the variance,
+not an exact one. The EfficientNet-B0 typicality test was added to its family after the ResNet50
+typicality result, whose test had been fixed before its run, was known. The decision rule calls a condition \emph{established} when its Holm-adjusted $p$ is below
+$0.05$ and its 95\% Nadeau--Bengio interval lies above zero (for a positive estimate the second
+condition follows from the first; it is stated for readability); the number of draws, the
+conditions and this rule were committed to the public repository before the run (commit
+\texttt{3f5db75}). The reported run is a single-session rerun, also committed before it started
+(commit \texttt{d0e2fe1}), because a first attempt had been split across GPU sessions;
+the decision to rerun was taken after that attempt's results, which established one of the three
+conditions, were known. Appendix~\ref{app:sweep} gives that history. The repeated design itself was adopted after a first,
+single-draw version of this experiment, with one random deletion per fold, had been run and its
+results seen; the repeated version replaces it. Architectures are ResNet50 \citep{he2016resnet} and
+EfficientNet-B0 \citep{tan2019efficientnet}, pretrained and trained with class weights and light augmentation (horizontal flip, small rotation and zoom) at 224 pixels for 30 epochs (batch 16, Adam at $10^{-4}$), with the last 20 layers of each backbone trainable (37.9\% of ResNet50's parameters and 33.4\% of EfficientNet-B0's), as in the protocol comparison of Section~\ref{sec:cv}.
+
+\subsection{Result}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Deduplication, balanced accuracy, five folds, identical test folds throughout.
+\emph{Effect} is the size-controlled deduplication effect, the mean of the random-deletion arm
+minus the mean of the dedup arm, per fold, with a Nadeau--Bengio 95\% interval over folds. 20 random deletions and 5
+dedup seeds per fold, all in one execution; $p_{\text{adj}}$ is Holm across the three tests.
+\emph{rm.\ \%}: share of the training set removed.}
+\label{tab:dedup}
+\vspace{3pt}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcclc}
+\toprule
+& rm.\ \% & effect & 95\% CI & $p_{\text{adj}}$ \\
+\midrule
+ResNet50, $0.98$        & 41.1 & $+0.054$ & $(-0.022, +0.131)$ & 0.120 \\
+EfficientNet-B0, $0.98$ & 41.1 & $\mathbf{+0.081}$ & $(+0.053, +0.109)$ & $\mathbf{0.004}$ \\
+EfficientNet-B0, $0.94$ & 64.9 & $\mathbf{+0.149}$ & $(+0.042, +0.256)$ & $\mathbf{0.036}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_dedup_null.png}
+\caption{Each fold's random-deletion distribution (20 draws, violins) against the deduplicated
+training set retrained under 5 seeds (red dots, one per seed), on identical test folds. In every
+fold of every condition the mean of the five dedup scores lies at or below the 30th percentile of
+its own random-deletion distribution; at $0.94$ it lies below all 20 draws in four folds and
+below 19 of them in the fifth.}
+\label{fig:dedupnull}
+\end{figure*}
+
+\textbf{Deduplication costs more than the mean random deletion of the same size in every fold of every
+condition}, fifteen of fifteen, by $+0.081$ for EfficientNet-B0 and $+0.054$ for ResNet50 at
+$0.98$, and by $+0.149$ for EfficientNet-B0 at $0.94$ (Table~\ref{tab:dedup},
+Figure~\ref{fig:dedupnull}). The estimate is larger at $0.94$ than at $0.98$, but that difference
+is not established, and the $0.94$ deletion removes far more of the training set. \textbf{After correction for fold dependence and for testing three conditions, the cost
+is established for both EfficientNet-B0 conditions}: at $0.98$ the interval is $+0.053$ to
+$+0.109$ ($p_{\text{adj}} = 0.004$) and at $0.94$ it is $+0.042$ to $+0.256$
+($p_{\text{adj}} = 0.036$). For ResNet50 at $0.98$ the interval reaches below zero
+($-0.022$ to $+0.131$, $p_{\text{adj}} = 0.120$), so by the rule fixed before the run it is not
+established. With five folds the exact two-sided sign-flip floor is $2/2^5 = 0.0625$, so under an exact
+sign-flip test no condition could reach $0.05$; the verdicts rest on the parametric Nadeau--Bengio
+approximation. The $0.94$ condition was also chosen after the
+single-draw version: of the thresholds in its sweep, $0.94$ gave the largest estimate ($+0.199$,
+against $+0.078$ to $+0.145$ at $0.98$, $0.96$ and $0.90$) and was one of the two conditions that
+version established, so its repeated estimate is not free of that selection. Other thresholds ($0.96$, $0.90$) were run
+in a single-draw form only and show the shape of the curve, not a measured decline
+(Appendix~\ref{app:sweep}).
+
+\textbf{Scope.} The finding is that removing near-duplicates from training costs more than the
+average equally sized random deletion in every fold tested, without any assumption about patient
+identity. The per-fold signs are not independent evidence, and in three ResNet50 folds the dedup mean
+lies inside the spread of its random deletions (15th to 30th percentile).
+The cost is established after correction for the two EfficientNet-B0 conditions only; whether its
+size depends on the threshold is not established.
+
+\subsection{Class-matched random control}
+\label{sec:classmatched}
+Deduplication removes training images unevenly across classes: at the strict threshold it deletes
+roughly a quarter of benign training images against nearly half of normal ones, moving the training
+prevalence by a few points, while the unmatched random control leaves it unchanged. Class weighting
+compensates in part. To remove this asymmetry, a class-matched control removes, for each fold and
+each class $c$, the same number $n_c$ of randomly chosen class-$c$ training images as
+deduplication removes. For EfficientNet-B0 at $0.98$ and $0.94$, the two established conditions,
+each fold uses 5 dedup seeds, 20 class-matched random draws and 5 unmatched random draws, with a
+baseline on the full training set, 305 runs in all; the Holm family is the two class-matched tests,
+with the same ``established'' rule as above.
+The design, draw counts and decision rule were written into the notebook before any full run, on
+5 December 2026; unlike the experiments above, they were not committed to the public repository
+before the run. The run was planned for one session, so that the matched and unmatched controls
+would be compared directly, but it was interrupted and resumed: every dedup, unmatched and baseline
+run and about half of the class-matched draws (9 or 10 of the 20 per fold and threshold) come from the first session, and
+the rest from two later sessions (Appendix~\ref{app:sessions}).
+
+The class-matched effect is $+0.084$ (95\% CI $+0.063$ to $+0.105$, $p_{\text{adj}} = 0.0007$)
+at $0.98$ and $+0.179$ ($+0.101$ to $+0.257$, $p_{\text{adj}} = 0.003$) at $0.94$, positive in every
+fold at both thresholds (from $+0.076$ to $+0.100$ at $0.98$ and from $+0.132$ to $+0.212$ at
+$0.94$). The mean of the five dedup runs lies below all 20 class-matched draws in every fold at
+$0.94$, and at $0.98$ in four folds, with 19 of 20 in the fifth. The unmatched effect in the same
+run is $+0.063$ ($+0.012$ to $+0.115$) at $0.98$ and $+0.133$ ($+0.027$ to $+0.239$) at $0.94$, from
+5 draws per fold, a little below the 20-draw figures of Table~\ref{tab:dedup} and inside their
+intervals. \textbf{The class-matched control gives an effect established after correction at both
+thresholds, so the deletion cost is unlikely to be an artefact of the class mix that deduplication removes.}
+Its point estimate exceeds the unmatched effect by $0.021$ at $0.98$ ($-0.018$ to $+0.060$, not
+distinguishable from zero) and by $0.046$ at $0.94$ ($+0.005$ to $+0.087$), intervals not adjusted for multiplicity. (Differences here and
+elsewhere are computed from unrounded values, so they can differ by $0.001$ from the difference of
+the rounded figures shown.) Using only the class-matched
+draws from the same session as the dedup runs gives $+0.082$ ($+0.054$ to $+0.109$) and $+0.177$
+($+0.089$ to $+0.266$), both still established.
+
+\section{Typicality Control: Leakage or Just Typical Training Images?}
+\label{sec:typicality}
+
+The images deduplication removes are not a random 41\% of the training set: they are the ones
+nearest the test fold, which are central members of dense clusters. Counting, for each training
+image, the other training images within cosine $0.98$ of it, the images deduplication removes have
+a median of 3 such neighbours in every fold, against 1 for the images it keeps. Removing
+cluster-central images could cost accuracy in any dataset, leaked or not, so the size-matched
+random control matches the \emph{number} of deleted images but not their \emph{typicality}.
+
+I separate the two by holding typicality fixed and varying only whether the held-out set is
+scored. Per fold, I draw a \emph{reference} set $R$ from the training partition with the same
+size and class counts as the test fold, and hold $R$ out of training in every condition. All four
+conditions then train on the same pool $P$, the training partition minus $R$, and are scored on
+the same test fold. \emph{Test-dedup} removes from $P$ every image within cosine $0.98$ of a test
+image; \emph{reference-dedup} removes every image within cosine $0.98$ of an image in $R$; each
+has a random control removing the same number from $P$. $R$ plays the role of the test fold
+and is never scored, so if deduplication costs accuracy only because it removes typical images,
+both dedup conditions should cost about the same. The \emph{excess} is the test-arm effect minus the
+reference-arm effect. The decision rule reads its 95\% interval: a lower end above zero shows an
+excess; an upper end below a margin of $+0.03$ shows that any excess is smaller than 3 points of
+balanced accuracy; anything else is inconclusive. For ResNet50 this rule, margin included, is part of
+the design committed before the run (below).
+
+\paragraph{ResNet50 at 0.98.} Because $R$ and the test fold are drawn the same way, their
+near-duplicates should be about as typical, and I checked this on the exact draws. Counting
+neighbours at cosine $\ge 0.98$ within the pool $P$ only, so that neither $R$ nor the test fold is
+counted, the images reference-dedup removes have on average 2.59 neighbours (fold means 2.53 to
+2.68), against 2.64 (2.55 to 2.73) for those test-dedup removes, and as many or more in 36.5\% of
+the 200 draws. An earlier count over the whole training partition (4.10 against 3.52) included $R$, so it
+credited every reference-removed image with at least one neighbour by construction and was biased
+toward the reference arm. If anything, the test arm removes slightly denser images (about 2\% more
+neighbours, and more in 63.5\% of draws), the direction the typicality account would need, but the
+difference is small. \textbf{The two arms therefore remove about equally typical images}, so
+the typicality account predicts that they should cost about the same. The arms remove
+comparable numbers of images (fold averages of 254 to 289 by test and 257 to 267 by reference, from
+a pool of 657 to 659). I used 40 independently drawn reference sets per fold, each with its own
+training seeds, 800 runs in all, with the number of sets, threshold, architecture and decision
+rule committed before the run (commit \texttt{3f5db75}, the same commit that fixed the repeated
+deletion design of Section~\ref{sec:dedup}, before either was run). ResNet50 at $0.98$ was chosen then
+because it was one of two conditions the first, single-draw version (Appendix~\ref{app:sweep}) had established; the repeated deduplication
+experiment of Section~\ref{sec:dedup}, which no longer establishes it, had not yet been run.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Typicality control, balanced accuracy, threshold $0.98$, five folds, identical test folds
+throughout. \emph{Effect} is random minus dedup, averaged over reference sets within each fold,
+with a Nadeau--Bengio 95\% interval over folds. \emph{Excess} is the test-arm effect minus the
+reference-arm effect. ResNet50: 40 reference sets per fold; EfficientNet-B0: 30 reference sets
+per fold; $\rho$, the mean over runs of $n_{\text{test}}/n_{\text{train}}$ with $n_{\text{train}}$
+the training set after deletion, is $0.56$ for both; it sets the Nadeau--Bengio variance
+correction factor $1/k + \rho$ ($k = 5$ folds) used for the intervals.}
+\label{tab:typicality}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{llccc}
+\toprule
+ & & dedup & random & effect (95\% CI) \\
+\midrule
+\multirow{3}{*}{ResNet50}
+& Scored (test)       & 0.770 & 0.829 & $+0.059$ $(+0.008, +0.110)$ \\
+& Unscored ($R$)      & 0.842 & 0.833 & $-0.009$ $(-0.033, +0.016)$ \\
+& Excess              &       &       & $\mathbf{+0.067}$ $(+0.034, +0.100)$ \\
+\midrule
+\multirow{3}{*}{EfficientNet-B0}
+& Scored (test)       & 0.773 & 0.837 & $+0.064$ $(+0.023, +0.105)$ \\
+& Unscored ($R$)      & 0.832 & 0.846 & $+0.014$ $(-0.036, +0.063)$ \\
+& Excess              &       &       & $+0.050$ $(-0.003, +0.103)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_typicality_powered.png}
+\includegraphics[width=\linewidth]{fig_typicality_powered_effnet.png}
+\caption{Typicality control at $0.98$ for ResNet50 (top, 40 reference sets per fold) and
+EfficientNet-B0 (bottom, 30 per fold): per-fold means over reference sets (small dots), with the
+mean and 95\% Nadeau--Bengio interval.}
+\label{fig:typicality}
+\end{figure}
+
+Table~\ref{tab:typicality} and Figure~\ref{fig:typicality} give the results. For ResNet50,
+\textbf{deleting near-duplicates of the unscored set has no detectable cost}:
+$-0.009$, with an interval of $-0.033$ to $+0.016$. Deleting near-duplicates of the scored test
+fold, from the same pool and at a comparable rate, costs $0.059$. The excess is $+0.067$ with a
+95\% interval of $+0.034$ to $+0.100$, whose lower end is above zero, so the criterion fixed
+before the run for an excess is met; it is also positive in every fold (from $+0.054$ to $+0.088$).
+So the scored fold's near-duplicates cost more to delete than unscored ones of about equal neighbour density. A first,
+single-draw version of this control gave the same direction with an interval of $-0.168$ to
+$+0.250$ and could not separate the excess from zero; the repeated design holds $R$ out in every
+condition and averages over 40 reference sets per fold, which removes most of the noise from which
+images a single random draw deletes. The test arm here ($+0.059$) and ResNet50's row in
+Table~\ref{tab:dedup} ($+0.054$) use the same deletion criterion on different pools and agree
+closely. The same five-fold resolution limit applies as before. The intervals are not adjusted for
+multiplicity; the $p$-value of the excess is Holm-adjusted together with the EfficientNet-B0 test
+below ($p = 0.0047$, $p_{\text{adj}} = 0.009$).
+
+\paragraph{EfficientNet-B0 at 0.98.} The two established conditions of Table~\ref{tab:dedup}
+are both EfficientNet-B0, and the ResNet50 control above was run on the one condition that is not
+established. I therefore repeat the control for EfficientNet-B0 at $0.98$ with the same design and 30 reference sets per fold, 600 runs in all.
+The design, the number of sets and the decision rule were written into the notebook before any full
+run, on 5 December 2026, but not committed to the public repository before the run. The run was
+planned as two shards of 15 sets per fold: the first ran in one session and the second across three,
+after interruptions; all four conditions of a replicate ran in the same session in 148 of the 150
+replicates (Appendix~\ref{app:sessions}). The draws again remove comparable numbers of images (fold
+averages of 255 to 289 by test and 258 to 267 by reference, from a pool of 657 to 659), and the
+two arms again remove about equally typical images: 2.59 neighbours within $P$ on average for the
+reference arm (fold means 2.54 to 2.66) against 2.63 (2.57 to 2.70) for the test arm, as many or
+more in 38\% of the 150 draws. Deleting near-duplicates of the
+scored test fold costs $+0.064$ ($+0.023$ to $+0.105$), and deleting those of the unscored set costs
+$+0.014$ ($-0.036$ to $+0.063$). The excess is $+0.050$ with a 95\% interval of $-0.003$ to
+$+0.103$ ($p_{\text{adj}} = 0.059$, Holm-adjusted together with the ResNet50 test), positive in all
+five folds (from $+0.020$ to $+0.079$). \textbf{The typicality control is positive for ResNet50 and
+inconclusive for EfficientNet-B0}: the interval reaches just below zero and its upper end is far
+above the $+0.03$ margin, so by the rule written into the notebook before the run neither an excess
+nor its absence is shown. The EfficientNet-B0 cost is therefore reported as consistent with leakage, not as shown to
+exceed the cost of deleting the unscored set's near-duplicates. The two architectures' estimates
+overlap on both tests, so the split in verdicts is not shown to reflect a difference between architectures.
+
+\paragraph{Scope.} The ResNet50 result covers one architecture at one threshold and rests on five
+folds, so the interval reflects fold-to-fold variation that more reference sets cannot reduce;
+``near-duplicate'' means visual similarity at cosine $\ge 0.98$, not shared patient identity. A
+typicality control at $0.94$ was not run; I judged it impractical there. A density-matched deletion
+(the same number of images at the same local density, but with no test neighbour) cannot be drawn
+exactly at that threshold, since the training images with no test neighbour can supply a
+same-class, same-density counterpart for only 48\% of the images deduplication removes, pooled
+over folds (38 to 55\% per fold), and holding out $R$ leaves too small a pool. I keep
+the wording \emph{consistent with} near-duplicate leakage for the overall claim.
+
+\section{Does a Recovered Grouping Recover Patients?}
+\label{sec:grouping-validation}
+
+\subsection{Validation on MSD Task06\_Lung}
+The count-matching argument of Section~\ref{sec:grouping} is testable on a dataset that
+distributes patient identity. MSD Task06\_Lung \citep{antonelli2022msd} ships one volume per case. I sampled ten axial slices
+from each of its 63 cases, giving 630 images with the same slices-per-case structure as
+IQ-OTH/NCCD, and ran the \emph{identical} procedure of Section~\ref{sec:similarity}: $64\times64$
+thumbnail, mean-centred, L2-normalised, cosine similarity, threshold, connected components. Because the true case of every slice is known, the recovered clustering
+can be scored with the adjusted Rand index (ARI) \citep{hubert1985comparing} and with pairwise precision
+and recall. I then applied my own selection rule, choosing the threshold whose component count
+falls nearest the known case count. Table~\ref{tab:grouping} and Figure~\ref{fig:grouping} give the results.
+
+\begin{table}[H]
+\centering\small
+\caption{The grouping procedure scored against known patient identity on MSD Task06\_Lung, 630
+slices from 63 cases. \emph{Pairwise precision} is the fraction of same-group image pairs that
+are genuinely from the same case.}
+\label{tab:grouping}
+\begin{tabular}{lccc}
+\toprule
+Threshold & Groups & Pairwise prec. & ARI \\
+\midrule
+0.80             & 13  & 0.015 & 0.002 \\
+\textbf{0.85}$^{\dagger}$ & \textbf{65} & \textbf{0.022} & \textbf{0.016} \\
+0.90             & 293 & 0.384 & 0.349 \\
+0.925            & 503 & 0.931 & 0.156 \\
+0.95             & 608 & 1.000 & 0.019 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{\dagger}$ selected by the rule: component count nearest the 63 known cases.
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_grouping_validation.png}
+\caption{The grouping procedure scored against known patient identity on MSD Task06\_Lung. Left:
+recovered component count against the cosine threshold, crossing the true case count near 0.85.
+Right: fidelity to true identity over the same sweep. The threshold the selection rule picks
+(dashed) is the one where the component count is right and the pairwise precision is almost zero.
+Precision only becomes high at 0.925 and above, where recall has collapsed and most groups are
+singletons (503 groups at 0.925, 608 at 0.95, from 630 slices).}
+\label{fig:grouping}
+\end{figure*}
+
+\textbf{The count matches almost exactly while the clustering has very low fidelity.} At the
+selected threshold the procedure recovers 65 groups against 63 true cases, while its pairwise
+precision is \textbf{0.022}: of every pair of images it places in one group, roughly one in
+forty-five is genuinely from one patient. The adjusted Rand index is 0.016, against 0 for a random
+partition. My sweep on MSD extends down to 0.80, below the 0.90 floor of the sweep run on
+IQ-OTH/NCCD, so the rule selects 0.85 here, a value the rule as executed on IQ-OTH/NCCD could not
+have returned. Restricted to the grid actually used, it selects \textbf{0.90}, where pairwise
+precision is \textbf{0.384} and the ARI is \textbf{0.349}. Both are reported: 0.85 shows what the
+count-matching \emph{criterion} is worth when free to roam, and 0.90 is what the rule picks on the
+grid actually used; neither figure transfers to IQ-OTH/NCCD. Both are low. \textbf{Agreement between a recovered component count
+and a documented case count is not, by itself, evidence that the recovery found patients.}
+
+Three features of this construction depress the measured fidelity:
+the ten slices span the central 60\% of each volume and so are 15 to 25\,mm apart, which removes
+the adjacency that makes slices near-duplicates; every MSD slice is rendered through one fixed lung
+window, which makes different cases look more alike; and the MSD volumes were rendered by me from
+Hounsfield units while IQ-OTH/NCCD images arrive already rendered. The figures therefore may
+understate what the procedure achieves in the setting it was designed for, though that is untested.
+The reading is that, on this dataset, count-matching did not validate the grouping, not that
+similarity grouping is without value.
+The same threshold over-splits MSD by a factor of about 4.7 (293 groups from 63 cases) but IQ-OTH/NCCD by
+1.06 (117 from 110 reported cases), so the two collections sit in different regimes and the number does not
+transfer. The fidelity of the IQ-OTH/NCCD grouping is \emph{unknown}.
+
+\paragraph{Why the central measurement survives this.} The fixed-test experiments of
+Sections~\ref{sec:dedup} and~\ref{sec:typicality} delete images by visual similarity and do not
+depend on whether the near-duplicates share a patient; the pairs at $S \ge 0.98$ that cross the
+boundary (524 to 580 per image-level fold) need no grouping at all. On MSD the pairs grouped at a threshold of $0.95$ all came
+from one case (precision 1.000, but only 28 slice pairs); this gives no assurance for the $0.90$ grouping
+used in Section~\ref{sec:cv}, where MSD precision is 0.384. The grouped partition
+of Section~\ref{sec:cv} is therefore called a \emph{similarity-grouped} protocol throughout and is
+not presented as a proxy for patient identity. The result also strengthens a point from
+Appendix~\ref{app:survey}: from a public distribution without identifiers a patient-level partition
+can be asserted but not verified, and a recovery procedure can agree with the known case count to
+within two and still be almost entirely wrong (at a threshold below the grid used on IQ-OTH/NCCD).
+
+\subsection{File-order grouping from a public repository}
+\label{sec:fileorder}
+The repository of \citet{lafta2026benchmark} forms groups by sorting each class by the number
+in the file name and cutting it into consecutive blocks of 8 images (normal and benign) or 14
+(malignant), then applying \texttt{StratifiedGroupKFold(5, shuffle=True, random\_state=42)} to the
+blocks. I copied the 33 relevant lines of \texttt{code/run\_v3.py} (commit \texttt{027bcdc}) and
+rebuilt the blocks: 107 blocks (52 normal, 15 benign, 40 malignant; since 561 is not a multiple of
+14, one malignant block holds 15 images), with test folds of 224, 216,
+216, 225 and 216 images. The released manifest lists one identifier per image, so the blocks are an
+inferred grouping and not identifiers. I do not evaluate that repository's reported
+results, and I make no claim about whether its own run used exactly these files. Table~\ref{tab:fileorder} compares this construction with the others.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Near-duplicate contact across train and test under four partitions, with the repository
+blocks counted two ways. Each column gives, as a mean over five folds, the share of non-test images
+that have a test image at or above the stated similarity: $S \ge 0.98$ (with the pooled count in
+brackets) and $S \ge 0.90$. Block rows use my rebuild of the
+repository blocks. \emph{Repository blocks} counts every non-test image (4388 pooled over folds);
+\emph{own train list} counts only the repository's training list, which excludes the blocks it
+sets aside at random for validation (about 20\% of non-test blocks per fold), leaving 3497. Similarity groups give 0 by construction, so that row is not an independent
+check.}
+\label{tab:fileorder}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcc}
+\toprule
+Partition & $S \ge 0.98$ & $S \ge 0.90$ \\
+\midrule
+image-level                               & 0.411 (1805 of 4388) & 0.756 \\
+repository blocks                         & 0.090 (395 of 4388)  & 0.203 \\
+repository blocks, own train list        & 0.089 (312 of 3497)  & 0.198 \\
+random blocks (20 draws)                  & 0.401                & 0.748 \\
+similarity groups                         & 0                    & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_fileorder_adjacency.png}
+\caption{Thumbnail similarity between consecutive file numbers within each class, with the block
+boundaries of the repository construction marked (dots), and mean similarity against distance in
+file order (bottom). The dashed line is the mean over random same-class pairs.}
+\label{fig:fileorder}
+\end{figure}
+
+Consecutive files inside a block have a mean similarity of 0.928 (median 0.988, 990 pairs) and
+those across a block boundary 0.934 (median 0.987, 104 pairs), against 0.53 for random same-class
+pairs; no drop in similarity is detected at the block boundaries (Mann--Whitney $p = 0.967$, AUC 0.501), and
+it falls smoothly with file distance (Figure~\ref{fig:fileorder}). File order therefore tracks image
+similarity strongly, but the cut points at multiples of 8 or 14 are not visible in it. With these
+blocks, 9.0\% of non-test images have a test image at $S \ge 0.98$ (folds 0.079 to 0.107), against
+41.1\% under image-level folds and 40.1\% under random blocks of the same size, so the reduction
+comes from file order and not from block size. Blocks cut from file order remove most near-duplicate
+contact but not all of it, and the manifest does not record case identifiers. I describe the
+construction only; it is not shown to be right or wrong as a patient grouping.
+
+\section{Image-Level against Similarity-Grouped Evaluation}
+\label{sec:cv}
+\begin{table*}[t]
+\centering\small
+\caption{Five-fold cross-validation, grouped folds by construction A
+(\texttt{GroupKFold}). Mean $\pm$ standard deviation.
+\emph{Trainable} is the measured share of each model's parameters
+updated during training, and is reported because it differs between the
+pretrained architectures: the absolute scores of a fully fine-tuned model and a
+partially fine-tuned one are not directly comparable, though each
+architecture's own protocol comparison is.}
+\label{tab:cv}
+\begin{tabular}{llcccc}
+\toprule
+Architecture & Trainable & Protocol & Accuracy & Balanced acc. & Macro-F1 \\
+\midrule
+\multirow{2}{*}{ResNet50 (pretrained)} & \multirow{2}{*}{37.9\%}
+ & image-level & $0.954 \pm 0.016$ & $0.937 \pm 0.016$ & $0.929 \pm 0.023$ \\
+ & & grouped    & $0.748 \pm 0.117$ & $0.657 \pm 0.115$ & $0.630 \pm 0.113$ \\
+\midrule
+\multirow{2}{*}{EfficientNet-B0 (pretrained)} & \multirow{2}{*}{33.4\%}
+ & image-level & $0.901 \pm 0.010$ & $0.898 \pm 0.021$ & $0.860 \pm 0.006$ \\
+ & & grouped    & $0.703 \pm 0.112$ & $0.658 \pm 0.061$ & $0.624 \pm 0.065$ \\
+\midrule
+\multirow{2}{*}{ViT-B/16 (ImageNet pretrained)} & \multirow{2}{*}{100\%}
+ & image-level & $0.942 \pm 0.027$ & $0.928 \pm 0.036$ & $0.913 \pm 0.035$ \\
+ & & grouped    & $0.677 \pm 0.102$ & $0.558 \pm 0.075$ & $0.558 \pm 0.070$ \\
+\midrule
+\multirow{2}{*}{ViT-small, from scratch} & \multirow{2}{*}{100\%}
+ & image-level & $0.388 \pm 0.144$ & $0.340 \pm 0.015$ & $0.189 \pm 0.040$ \\
+ & & grouped    & $0.316 \pm 0.133$ & $0.308 \pm 0.057$ & $0.164 \pm 0.038$ \\
+\midrule
+\multirow{2}{*}{ViT, $30\times30$, from scratch} & \multirow{2}{*}{100\%}
+ & image-level & $0.378 \pm 0.164$ & $0.333 \pm 0.000$ & $0.177 \pm 0.065$ \\
+ & & grouped    & $0.333 \pm 0.110$ & $0.333 \pm 0.000$ & $0.164 \pm 0.039$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_protocol_effect.png}
+\caption{Per-fold scores under each protocol. Red denotes image-level
+partitioning, blue the grouped protocol (construction A); error bars show one
+standard deviation.}
+\label{fig:protocol}
+\end{figure*}
+
+This is the comparison the literature would most readily recognise, and it is the one with the
+largest confound, so it comes after the fixed-test results. Comparing the protocols requires
+training \emph{under} each protocol rather than evaluating one model against two test sets, since
+the latter additionally conflates leakage with any difference in test-set difficulty. I repeat the full
+procedure under both partitioning schemes, across five architectures and five folds: fifty (five architectures, five folds, two protocols)
+training runs per fold construction, with identical hyper-parameters within each architecture, no early stopping
+and no model selection. Two architectures are pretrained CNNs of deliberately dissimilar design
+(ResNet50 and EfficientNet-B0), one is a pretrained transformer (ViT-B/16
+\citep{dosovitskiy2021vit}), and two are transformers trained from scratch, one of them with
+half the depth and half the attention heads, so that architecture family and pretraining vary separately. Both
+from-scratch models cut a $72\times72$ image into $6\times6$-pixel patches. ``ViT,
+$30\times30$'', the original project's design, takes images resized to $30\times30$ pixels and
+upsamples them to $72\times72$ inside the model, with 8 layers and 8 attention heads; ViT-small
+takes $72\times72$ images directly, with 4 layers and 4 heads.
+
+\paragraph{A confound in the grouped folds, and why two splitters did not remove it.} The
+image-level folds are stratified by construction, matching the population class
+prevalence to within 0.3 percentage points. The grouped folds are not. Under
+\texttt{GroupKFold} (construction A) the grouped folds are visibly
+unbalanced. Balanced accuracy, my headline metric, removes the direct effect of test-set
+prevalence, but not the effect of an unbalanced training fold or of per-class recalls estimated
+from a handful of test images. That run predates the prevalence instrumentation; I
+rebuilt its folds afterwards in the same pinned software environment, which
+reproduces exactly the recorded prevalence of construction B (introduced below), and measured them
+(Table~\ref{tab:composition}). Construction A has no recorded prevalence to
+check against, so its rebuild is probably, but not verifiably, faithful. In the rebuilt folds, construction
+A's worst grouped fold deviates from the
+population class mix by 19.6 percentage points, and no fold by less than 7.0.
+
+The obvious remedy is \texttt{StratifiedGroupKFold}, which is meant to hold
+stratification fixed while preserving group disjointness. I ran the entire
+factorial again under it (construction B). \textbf{It did not fix the
+imbalance}: its worst grouped fold deviates by 20.2 percentage points, with one
+fold reaching 31\% benign against a population rate of 11\%. The two
+constructions are confounded to a similar degree, and neither approaches the
+image-level arm, which matches the population to within 0.3 points.
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test-fold class composition under each fold construction, five folds.
+\emph{Worst} is the largest absolute deviation of any class share from the
+population (10.9\% benign, 51.1\% malignant, 37.9\% normal), in percentage
+points; the class columns give the range of each share across folds. The
+grouped and image-level protocols differ in this as well as in near-duplicate
+separation. The construction A row is measured on rebuilt folds (see text).}
+\label{tab:composition}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\toprule
+& worst & benign \% & malignant \% & normal \% \\
+\midrule
+image-level   & 0.3  & 10.9--11.0 & 50.9--51.4 & 37.7--38.2 \\
+grouped A     & 19.6 & 7.8--15.5  & 31.5--64.1 & 23.3--54.8 \\
+grouped B     & 20.2 & 3.9--31.1  & 37.2--67.3 & 25.1--51.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+If the reported 40/15/55 case composition holds, Section~\ref{sec:grouping} suggests the recovery's error is correlated
+with class label, over-splitting one class and merging another. When whole such
+groups must be assigned to a single fold, group disjointness and class balance
+are in direct competition, and neither splitter I tried resolved that by
+rearranging the same groups. \textbf{Neither splitter I tried stratified the
+similarity-grouped partition of this dataset, and I expect the conflict to be
+structural; I report the comparison as confounded in both constructions rather
+than claiming a clean measurement.}
+The extent of the overlap is itself worth stating. Under image-level
+partitioning, between 75 and 80 of the 117 similarity groups straddle the
+train/test boundary in every fold, 64 to 68\% of them. Under the
+grouped protocol the corresponding count is zero in all five folds.
+Independently, \textbf{524 to 580 pairs of images with cosine similarity
+$\ge 0.98$} join a training and a test image in each image-level fold
+(Section~\ref{sec:dedup}).
+\textbf{Under the main training regime, every architecture that learns the task at all shows the difference in the
+same direction, by 24 to 37 points under construction A and 26 to 34 under construction B.} Balanced accuracy (Table~\ref{tab:cv}, Figure~\ref{fig:protocol}) is between \textbf{24.0 and 37.0
+points} higher under image-level partitioning than under construction A, and
+between \textbf{26.0 and 34.0 points} higher than under construction B. These
+are observed differences between two evaluation settings, not estimates of the
+leakage effect, since the grouped folds also differ in class composition
+(Table~\ref{tab:composition}); Sections~\ref{sec:dedup}
+and~\ref{sec:typicality} measure what removing near-duplicates costs with the
+test set held fixed. The largest disagreement
+between the two constructions for any pretrained architecture is 4.1 points,
+against differences roughly six to nine times that size. Macro-F1 behaves the same
+way.
+
+Intervals are wide, as five folds require. Under construction A the
+Nadeau--Bengio 95\% interval for balanced accuracy runs from 0.233 to 0.508 for
+ViT-B/16 and from 0.128 to 0.351 for EfficientNet-B0; both exclude zero (with Welch--Satterthwaite degrees of freedom; with $k-1 = 4$ they are wider), and
+together they span roughly 13 to 51 points. ResNet50's, 0.066 to 0.493, also excludes zero (it is not Holm-adjusted), but its
+Holm-adjusted $p$ is 0.174. I give the intervals
+alongside the point estimates wherever the size of the difference matters, since
+the point estimates alone look more precise than the design can justify. For contrast,
+the interval for the from-scratch ViT-small spans zero
+($p = 0.283$ from the Welch test without the Nadeau--Bengio or Holm correction), as expected for a model at or near chance.
+\textbf{Note that the two constructions disagree about \emph{which}
+architecture is significant while agreeing about the sizes of the differences.} The two
+executions share the seed and the training settings, except that the ViT-B/16 unfreeze code was
+changed between them; the change froze only its patch embedding, position embeddings and class token (100\% of its
+parameters trainable under A, 99.1\% under B), so it is effectively fully fine-tuned in both. With a different
+arrangement of the same groups and a re-execution (construction A against B), in which the ResNet50 image-level arm moved by
+0.8 points and the ViT-B/16 arm by 2.6, the significant set changes completely. I take that as consistent with individual
+$p$-values at this sample size being unstable, and it is why the
+paragraphs above report agreement in magnitude rather than a count of
+significant tests.
+I state the finding at that scope. The defensible claim is \emph{not} that the
+difference is significant for every architecture; it is that the difference is large
+and consistently signed wherever a model learns the task, and that it is
+individually significant, after correction for both fold dependence and
+multiple testing, with $k-1 = 4$ degrees of freedom, for one transformer architecture under construction A and for
+one convolutional architecture under construction B, by the parametric
+Nadeau--Bengio test. With Welch--Satterthwaite degrees of freedom, as in
+Table~\ref{tab:effect}, one convolutional architecture under construction A also
+clears it ($p_{\text{adj}} = 0.032$), but not with the $k-1 = 4$ degrees of freedom
+used in Sections~\ref{sec:dedup} and~\ref{sec:typicality} ($p_{\text{adj}} = 0.062$).
+An exact distribution-free test at five folds cannot confirm any of these
+(Appendix~\ref{app:stats}).
+
+Appendix~\ref{app:stats} gives the corrected tests for both constructions, the resolution limit
+of five folds, the disclosure on unequal training regimes across the pretrained models, a frozen
+ViT-B/16 rerun, and the run-to-run variation between executions. Appendix~\ref{sec:random-control}
+gives a single-draw random-grouping arm in which, in point estimates, blocking alone accounts for
+little of the difference, though for ResNet50 its interval admits up to nearly three quarters
+of the gap.
+
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+\paragraph{Leakage as a property of a benchmark.} The released IQ-OTH/NCCD files contain no patient
+identifiers, so a partition respecting patient boundaries cannot be built from the distribution as
+supplied, and image-level splitting is in that sense what the dataset invites. The measurements here
+do not say that any particular published result is wrong. They give figures to reason with: 41\% of
+training images have a near-duplicate among the test images; removing them from training costs more
+than removing the same number at random, in point estimate in every fold of the three conditions
+tested (established after correction for EfficientNet-B0 only); and the recoverable grouping is of unknown
+fidelity.
+A class-matched control makes class mix an unlikely source of the deletion cost on EfficientNet-B0.
+For ResNet50 the typicality control finds that deleting the scored set's near-duplicates costs more
+than deleting the unscored set's, although ResNet50's own deletion cost is not established in the
+Holm-adjusted test of Table~\ref{tab:dedup} (the typicality run's scored arm, with an unadjusted
+interval, gives $+0.059$, $+0.008$ to $+0.110$, but that arm was not a pre-specified test); for EfficientNet-B0 it leaves the cost only consistent with leakage.
+The Yagis et al.\ control, in which shuffled labels still gave roughly 96\% accuracy under a
+slice-level split on brain MRI \citep{yagis2021leakage}, shows that a high score under such a partition
+can arise without learning; I did not run a shuffled-label test on IQ-OTH/NCCD.
+
+\paragraph{Recommendations.} Computing the near-duplicate structure of a
+slice-derived dataset costs minutes and needs no identifiers, and reporting the partition protocol
+alongside the accuracy costs one sentence. Grouping by similarity to \emph{repair} the partition is a
+further step whose fidelity should be tested against known identifiers before it is relied upon, as
+Section~\ref{sec:grouping-validation} shows for a count-matched threshold. When a source release that
+carries identifiers exists, matching to it is the approach used by Vangala et al.\ and Asare
+\citep{vangala2026contamination,asare2026benchmarking}. The file-order construction in a public
+repository \citep{lafta2026benchmark} removes most but not all near-duplicate contact; whether file
+number tracks scan order across cases cannot be settled without identifiers.
+
+\paragraph{Why the deletion cost here may differ from the test-side result of Vangala et al.}
+Vangala et al.\ report that removing leaked test images changed balanced accuracy by $-0.009$ on
+average on brain MRI \citep{vangala2026contamination}. The interventions differ: here the test
+folds are fixed and the training set loses the near-duplicates of the test images, so the model
+loses its closest examples of what it is scored on. The typicality control of
+Section~\ref{sec:typicality} exists to separate that from the loss of typical images generally, and
+its scope is stated there.
+
+\paragraph{Clinical positioning.} The models in this paper are evaluation vehicles and are not
+intended for clinical or assistive use.
+
+\paragraph{Limitations.}
+\begin{itemize}\itemsep2pt
+ \item \textbf{The grouped partition is not a patient-level partition}, and its fidelity on
+   IQ-OTH/NCCD is unknown (Section~\ref{sec:grouping-validation}).
+ \item \textbf{The protocol comparison is confounded by class composition}: the grouped test folds
+   depart from the population mix by up to 19.6 (construction A, rebuilt folds) and 20.2 percentage points (construction B), against 0.3 for the
+   image-level folds, and no splitter tried removes this. The 24 to 37 point difference is an observed
+   difference between evaluation settings, not the size of the leakage effect.
+ \item \textbf{The deletion experiments are narrower than the claim.} Three conditions were run with
+   20 random deletions per fold; two, both on EfficientNet-B0, are established. All rest on five
+   folds and one dataset, and the first attempt, split across sessions, established one condition
+   instead of two. Other thresholds were run in single-draw form. The typicality control was run at
+   $0.98$ only, for ResNet50 and EfficientNet-B0, is inconclusive for EfficientNet-B0, and was
+   not run at $0.94$, where I judged it impractical.
+   The class-matched control makes class mix an unlikely source of the deletion cost on EfficientNet-B0
+   but was not run for ResNet50, and it does not touch the class-mix confound in the protocol gap of
+   Section~\ref{sec:cv}. Both control experiments were split across GPU sessions; a session check
+   changes neither verdict (Appendix~\ref{app:sessions}).
+ \item The near-duplicate criterion is cosine on $64\times64$ thumbnails. Three other measures agree on
+   most but not all removed images (Section~\ref{sec:data}); I did not retrain under them.
+ \item The survey in Appendix~\ref{app:survey} is a convenience sample of eight of more than twenty
+   candidates with no preserved query strings, and the 110-case count and its 40/15/55 composition are taken as
+   reported, not verified against the images.
+ \item All model training used free-tier cloud GPUs, which bounded model size, training length and
+   cross-validation depth.
+\end{itemize}
+
+\section{Conclusion}
+
+On IQ-OTH/NCCD, 41\% of training images have a near-duplicate among the test images under the
+conventional image-level split, a figure that needs no assumption about patient identity. Deleting
+those images from training, with the test folds fixed, costs more balanced accuracy, in point estimate, than deleting
+the same number at random in every fold of three conditions, by 5.4 to 8.1 points on average at a 0.98
+threshold and 14.9 at 0.94; after Holm correction the cost is established for both EfficientNet-B0
+conditions and not for ResNet50. For ResNet50 at 0.98, deleting the near-duplicates of an unscored
+held-out set has no detectable cost, and deleting those of the scored test fold costs 6.7 points
+more (95\% CI 3.4 to 10.0).
+A class-matched random control leaves the cost established for EfficientNet-B0 at both thresholds,
+8.4 points at 0.98 and 17.9 at 0.94, so it is unlikely to be an artefact of class mix. For EfficientNet-B0 the
+typicality excess is 5.0 points with an interval reaching just below zero ($-0.3$ to $10.3$), so its
+cost is consistent with leakage but not shown to exceed that of deleting the unscored set's
+near-duplicates. No architecture
+therefore passes both the Holm-adjusted deletion test of Table~\ref{tab:dedup} and the typicality
+control at $0.98$, the only threshold at which the control was run.
+A count-matched similarity grouping scored against known identity on MSD Task06\_Lung returns nearly the right
+number of groups (65 for 63 cases) at pairwise precision $0.022$ when its threshold grid extends below
+the one used on IQ-OTH/NCCD, and precision $0.384$ (293 groups) on that grid; neither figure transfers
+to IQ-OTH/NCCD. A file-order grouping from a public repository
+lowers the share of non-test images with a test twin from 41\% to 9\% but does not remove it. Models trained under
+image-level partitions score 24 to 37 points higher in balanced accuracy than under similarity-grouped partitions (26 to 34 under a second fold construction) for every
+architecture that learns the task under the main training regime; with a frozen ViT-B/16 backbone
+the difference is 9.7 points. This is an observed difference confounded by class mix.
+The results are consistent with near-duplicate leakage; they give no single effect size, rest on one
+dataset and five folds, and do not bear on the correctness of any individual prior result.
+
+\acks{%
+\textbf{People.} The question studied here arose in an undergraduate project at the National
+University of Computer and Emerging Sciences with Muhammed Uzair Abbasi and Ali Shaz Karmani,
+supervised by Dr Nouman M. Durrani. I thank all three.
+The audit reported here is my own work, not the project team's. I also thank
+Prof.\ Lena Maier-Hein and her colleagues in the Division of Intelligent Medical Systems, German
+Cancer Research Center (DKFZ), Heidelberg, for a careful review of an earlier version that led to the
+experiments in Sections~\ref{sec:dedup} and~\ref{sec:typicality}.
+
+\textbf{Funding.} This research received no external funding. No funder had any involvement in it.
+
+\textbf{Use of AI assistance.} I used Anthropic Claude models, mainly through the Claude Code
+command-line tool, and I did not record exact model versions. They were used (i) to write and debug
+code for the experiments, including the notebooks, analysis scripts and figure scripts; (ii) to help
+search the literature and to read and summarise web pages and public repositories for the comparison
+with prior work in Section~\ref{sec:related}; (iii) to run local CPU analyses that I specified,
+reported in Sections~\ref{sec:data} and~\ref{sec:grouping-validation}; and (iv) to draft and
+restructure text, including this revised version, which I reviewed, edited and rewrote.
+The tool is not an author and cannot be one, because an author must be accountable for the work.
+For the eight studies surveyed in Appendix~\ref{app:survey}, I obtained the full text and read the
+methods.
+Every reported result, apart from figures quoted from cited sources, is computed from archived results files or from the analysis scripts that read them, in the public repository.
+I am responsible for everything in this paper.}
+
+\ethics{This study uses only public datasets (IQ-OTH/NCCD, MSD Task06\_Lung) under their
+stated licences and involved no human participants or animals and no new data collection. No ethics
+approval was required. The IQ-OTH/NCCD dataset is credited to \citet{alyasriy2020}.}
+
+\coi{I declare I have no conflicts of interest.}
+
+\data{The dataset is public (Kaggle mirror \url{https://www.kaggle.com/datasets/hamdallak/the-iqothnccd-lung-cancer-dataset}).
+Code, notebooks, frozen splits, archived result files and the figures reproducing every experiment are
+at \url{https://github.com/haseebkhan9081/iqothnccd-leakage-audit}. All versions of this preprint are
+archived at Zenodo under the concept DOI
+\href{https://doi.org/10.5281/zenodo.22932024}{10.5281/zenodo.22932024}; version 2 is
+\href{https://doi.org/10.5281/zenodo.23410909}{10.5281/zenodo.23410909}.}
+
+\emergencystretch=3em
+\makeatletter\def\doi#1{\href{https://doi.org/#1}{doi:#1}}\makeatother
+\bibliography{refs}
+
+\clearpage
+\appendix
+\renewcommand{\theHsection}{app.\Alph{section}}
+\section{The random-grouping arm}
+\label{sec:random-control}
+A gap between an image-level partition and a grouped one is consistent with at
+least three mechanisms, and everything above is compatible with each. This arm
+is designed to separate the first two; the third, the class-composition shift of
+Section~\ref{sec:cv}, it does not. The first is the one
+this paper tests: grouping pulls near-duplicate images off the train/test
+boundary, and near-copies of test images in training raise the image-level
+score. The second is that assigning whole \emph{blocks} of images to one side
+makes test folds unlike training folds for reasons that have nothing to do with
+duplication, through correlated fold composition and fewer effectively
+independent samples. Any blocked partition would do that, whatever the blocks
+contained.
+
+I separate them with a random-grouped arm (Table~\ref{tab:random}). Take the exact multiset of similarity-group
+sizes, assign images to groups of those sizes \emph{at random}, and partition
+with the same splitter as the similarity-grouped arm, \texttt{GroupKFold} (construction A of
+Section~\ref{sec:cv}). The random blocks then share their shape with the real
+grouping and share their treatment of near-duplicates with the image-level
+convention.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Balanced accuracy under three protocols, five folds each. Random groups
+match the real groups' size distribution exactly and use the same splitter
+(\texttt{GroupKFold}, construction A); only membership differs.}
+\label{tab:random}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+& image- & random- & similarity- \\
+& level & grouped & grouped \\
+\midrule
+EfficientNet-B0 & 0.906 & 0.916 & 0.651 \\
+ResNet50        & 0.909 & 0.875 & 0.663 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The mechanical check confirms the arm does what it should: 73 to 83 similarity
+groups straddle the train/test boundary under the random-grouped protocol, comparable to the 75 to 80
+seen under image-level partitioning, against
+zero under the similarity-grouped protocol.
+
+\textbf{In these single-draw estimates the blocking component is small and not distinguishable from zero; for ResNet50 it is also not distinguishable from most of the gap.} Random size-matched grouping
+scores $0.916$ for EfficientNet-B0, marginally \emph{above} its image-level
+$0.906$, and $0.875$ for ResNet50 against $0.909$. The similarity-grouped arm
+scores $0.264$ and $0.212$ below the random-grouped arm respectively. On these
+point estimates from a single draw, the whole EfficientNet-B0 gap and most of
+ResNet50's go with \emph{which} images are grouped together rather than with
+blocking as such, but the blocking component is not distinguishable from zero
+in either architecture, and group membership here carries near-duplicate
+separation and the class-prevalence shift together (below). For ResNet50 the
+blocking interval admits up to nearly three quarters of its $0.246$ gap.
+
+\paragraph{What this arm does not settle, stated precisely.} Three limits, and
+they matter enough that I do not call this the paper's strongest evidence.
+
+First, \textbf{the blocking component is not statistically distinguishable from
+zero in either architecture}. For ResNet50 it is $+0.034$ against per-fold
+standard deviations of 0.047 and 0.060, so the Nadeau--Bengio interval (the two arms treated as
+unpaired, each variance inflated by $1 + 5 \times 0.25$, and $t$ on 4 degrees of freedom, unlike the Welch--Satterthwaite intervals of Appendix~\ref{app:stats}) admits
+blocking costing anything from $-0.11$ to $+0.18$. The comparison should
+therefore be read as ``blocking is not distinguishable from zero, and its interval does not
+exclude a large share of the gap''.
+
+Second, random blocks are \emph{class-mixed by construction}, so the
+random-grouped arm is effectively stratified while the similarity-grouped arm,
+as Section~\ref{sec:cv} shows, is not. The membership component therefore
+contains near-duplicate separation and any cost of the class-prevalence shift
+together, and this arm does not separate the two.
+
+Third, it uses a single random draw and two convolutional architectures, and
+its absolute numbers come from a separate notebook, run separately, with the same
+image-level folds, the same grouped splitter, seeds and training settings as
+construction A of Table~\ref{tab:cv}. Its image-level balanced accuracy for
+EfficientNet-B0 and ResNet50 is 0.906 and 0.909 where Table~\ref{tab:cv}
+reports 0.898 and 0.937, and its similarity-grouped balanced accuracy is 0.651
+and 0.663 where Table~\ref{tab:cv} reports 0.658 and 0.657. When the protocol
+comparison itself was re-executed (Appendix~\ref{app:stats}), EfficientNet-B0
+reproduced bit for bit and ResNet50 did not; here neither does, and I have not
+identified which difference between the two executions is responsible. Either way
+the absolute figures move by up to about three points between executions, which
+is a further reason not to read the percentages too closely.
+
+What the arm suggests, from one draw, is narrower and still worth having: in
+these point estimates partitioning into blocks does not by itself account for
+the gap, though for ResNet50 a single draw cannot rule out blocking accounting
+for much of it. A direct test of the
+duplication mechanism, holding the test folds fixed and deleting near-duplicates
+from the training set alone, is reported in Section~\ref{sec:dedup}.
+\section{Threshold sweep and the first deduplication attempt}
+\label{app:sweep}
+\paragraph{One execution, as planned, at the second attempt.} The design ran
+every arm in one execution, because the first version had suggested a systematic
+offset between executions on identical training sets. The first attempt did
+not achieve that: its GPU session stopped on a memory error after 155 of 385
+runs and was resumed in later sessions, so 73 of its 75 dedup runs but only 72
+of its 300 random draws came from the first session (the other 10 first-session
+runs are the full-training-set baselines). I therefore reran the
+whole experiment in a single session, with the same code paths, seeds,
+conditions and decision rule, and committed the rerun and the rule that it
+would replace the first attempt, whichever way it came out, before it started
+(commit \texttt{d0e2fe1}). All 385 runs of the rerun come from one session and
+it is the result reported here. The first attempt gave $+0.064$, $+0.070$ and
+$+0.156$ for the three conditions, of which only the second was established,
+and lost that when restricted to same-session draws.
+\paragraph{What changed from the first version, and why it matters.} The first
+version of this experiment used one random deletion per fold, in two separate
+runs: one at $0.98$ on both architectures, and a threshold sweep on
+EfficientNet-B0. They gave $+0.076$ for ResNet50 at $0.98$ with an interval of
+$0.050$ to $0.103$, and $+0.199$ for EfficientNet-B0 at $0.94$ with $0.147$ to
+$0.251$, both surviving correction ($p_{\text{adj}} = 0.007$ and $0.003$); for
+EfficientNet-B0 at $0.98$ the first run gave $+0.073$ with an interval of
+$-0.147$ to $+0.292$, and the sweep gave $+0.078$ with $-0.087$ to $+0.242$
+(the faint point at $0.98$ in Figure~\ref{fig:dedup}). With 20 draws per fold the
+ResNet50 estimate falls from $0.076$ to $0.054$ and no longer clears correction;
+the EfficientNet-B0 estimate at $0.98$ rises slightly to $0.081$ and its interval
+narrows enough to clear it; and the one at $0.94$ falls from $0.199$ to $0.149$
+with a wider interval and still clears it. Narrow intervals from a single draw
+were, in part, a matter of which images that draw happened to delete. The
+repeated version is the one I report, and it replaces the first wherever the
+two differ.
+
+The other thresholds were run only in the first, single-draw form
+(Figure~\ref{fig:dedup}). At $0.96$
+and $0.90$ the estimates are $+0.141$ and $+0.145$ with intervals that include
+zero. \textbf{I do not read the $0.90$ point as a decline.} Its interval
+overlaps the others almost entirely, so the sweep is consistent with an effect
+that grows as the threshold loosens, or with a flat one, and is measured with more noise where three
+quarters of the training set has been deleted.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_dedup_sweep.png}
+\caption{Deduplication across thresholds, EfficientNet-B0. Left: the share of
+the training set removed as the duplicate threshold loosens. Right: the
+size-controlled deduplication effect, with one standard deviation over folds.
+Faint circles: the first, single-draw sweep. Squares: the repeated version with
+20 random deletions per fold (Table~\ref{tab:dedup}), which supersedes the
+single-draw points at $0.98$ and $0.94$. The $0.96$ and $0.90$ points exist only in single-draw form and
+show the shape of the curve, not a measured decline.}
+\label{fig:dedup}
+\end{figure}
+\section{Survey of reporting on IQ-OTH/NCCD}
+\label{app:survey}
+\begin{table*}[t]
+\centering\footnotesize
+\caption{The eight studies on IQ-OTH/NCCD I obtained in full, with each
+partition described as that paper's own methods section describes it.
+``Level not stated'' means the paper gives proportions without saying whether
+they were applied over images or over cases. Ordered by publication year.}
+\label{tab:survey}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcll}
+\toprule
+Study & Venue & Acc. & Images & Partition, as described \\
+\midrule
+Al-Yasriy et al.\ \citeyearpar{alyasriy2020}    & IOP Conf.\ Ser.\ 2020  & 93.548\% & 1190 & 70/30; granularity ambiguous \\
+Mohamed et al.\ \citeyearpar{plosone2023eosa}   & PLOS ONE 2023          & 93.21\%  & 1097 & 80/20 \textbf{over images} \\
+Nitha \& Vinod Chandra \citeyearpar{nitha2023extranfs} & Diagnostics 2023 & 99.09\%  & 1097 & 80/20; level not stated \\
+Kumaran S et al.\ \citeyearpar{kumaran2024}     & BMC Med.\ Imaging 2024 & 98.18\%  & 1097 & \textbf{no ratio stated} \\
+Musthafa et al.\ \citeyearpar{musthafa2024}     & BMC Med.\ Inform.\ Decis.\ Mak.\ 2024 & 99.64\% & 1097 & 80/20; level not stated \\
+Jian et al.\ \citeyearpar{wang2025cnngru}       & Sci.\ Rep.\ 2025       & 99.77\%  & 1097$\rightarrow$1683 & 80/20; augmentation order unstated \\
+Nawaz et al.\ \citeyearpar{nawaz2026swishnet}   & Front.\ Oncol.\ 2026   & 99.11\%  & 1190 & 70/10/20; level not stated \\
+Elmasry et al.\ \citeyearpar{elmasry2026}       & SOIC 2026              & 97\%     & not stated & \textbf{patient level}; mechanism not stated \\
+\midrule
+\multicolumn{5}{l}{\textit{This work}: 1097 images, 117 recovered similarity groups; grouped and image-level protocols both reported, five-fold} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\paragraph{Search protocol.} Candidates were identified on 9 August 2026 by web
+search across the three spellings under which this dataset is indexed
+(IQ-OTH/NCCD, IQ-OTHNCCD, IQOTHNCCD), together with a sweep of work citing the
+dataset's origin paper. Candidates were screened on title and abstract for a
+reported classification result on this dataset and included only where the full
+text could be obtained. The partition protocol was then extracted verbatim from
+each paper's methods section. \textbf{No protocol claim in this section is taken
+from an abstract, a search result or an automated summary.} Coverage is not exhaustive. The search is described here in outline
+only; I did not preserve the individual query strings, so it cannot be
+replayed exactly.
+
+The searches surfaced more than twenty candidate systems reporting classification
+results on this dataset. \textbf{I obtained eight in full} and read the methods
+of each, spanning reported accuracies from 93.21\% to 99.77\%. The remaining
+candidates were not assessed and are not described here.
+
+\textbf{This survey is a sample of the literature on this benchmark, not a
+census of it}, and the counts below should be read as such. I report them
+because the pattern they show is consistent and because the alternative,
+asserting that the convention is universal without having looked, is what I am
+arguing against.
+Table~\ref{tab:survey} records the eight. The under-specification begins with the
+dataset's own introduction. \citet{alyasriy2020} report 93.548\% accuracy with an AlexNet architecture
+under a 70/30 partition, but describe that partition in terms that use the
+word ``dataset'' for both the 110 cases and the 1190 images, so its
+granularity cannot be established from the text. I record this as ambiguous
+rather than resolving it in either direction, since the number may well be
+sound. It does, however, illustrate the difficulty this paper addresses:
+partition granularity has been under-specified on this benchmark from its
+first publication onward.
+
+A metaheuristic-guided convolutional model reports 93.21\% three-class
+accuracy and states in its own methods that the preprocessed data was
+partitioned 80/20 into training and test sets \citep{plosone2023eosa}. The same
+paper documents the dataset as comprising 1097 images drawn from 110 cases.
+Both facts appear in one text: the case count is reported, and the
+partition is nonetheless performed over images. A convolutional-recurrent
+model reports 99.77\% \citep{wang2025cnngru}, and a system combining VGG16
+features with an extremely randomised feature selector reports 99.09\%
+\citep{nitha2023extranfs}, both under 80/20 holdout schemes, the second without
+stating the level at which the split was applied and the first without stating
+whether augmentation preceded it (Table~\ref{tab:survey}).
+\paragraph{The one patient-level report among the eight, and what it establishes.} \citet{elmasry2026} state that ``the dataset was split into training and
+test sets (80\% and 20\%) at the patient level'', so that each patient's images
+fall in a single partition, and report 0.97 accuracy on their imaging system.
+The paper does not state how patient identity was determined, and the
+preprocessing it describes (loading, resizing to $224\times224$, label
+mapping, normalisation) contains no step that would recover it. The public
+distribution carries no such information: the images are documented as
+de-identified, with no per-case folder structure, identifier field or metadata
+file.
+
+I draw no conclusion about what was done in that study, which may rest on
+information not evident from the text. I draw a conclusion about the benchmark.
+\textbf{From the public distribution alone, a patient-level partition of this
+dataset can be asserted but not verified}, because the information a reader would need to check it, a reviewer
+to assess it, or a replicator to reproduce it is not distributed with the data.
+My own response is to make the partition explicit and reproducible from the
+released files, so that a reader can at least see and rerun it. I stress that
+this is not the same as making it correct: Section~\ref{sec:grouping-validation}
+measures the same procedure against known identity on MSD Task06\_Lung and finds it
+poor there; the fidelity of my IQ-OTH/NCCD grouping is unknown.
+
+A second observation emerged while assembling this table. \textbf{Besides the
+patient-level report above, six of the remaining seven leave something material about their protocol undetermined.} One
+\citep{alyasriy2020} uses the word ``dataset'' for both the 110 cases and the
+1190 images, so the granularity of its split cannot be established. One
+\citep{wang2025cnngru} augments the collection from 1097 to 1683 images and
+separately reports an 80/20 split, without stating which was applied first.
+One \citep{kumaran2024} reports no split ratio at all, its methods containing
+only the instruction to split the data into training, validation and test
+sets. Three \citep{nawaz2026swishnet,musthafa2024,nitha2023extranfs} give
+proportions but not the level at which they were applied. The observation concerns only the descriptions: they are not
+specific enough to establish how the split was done.
+
+A third observation concerns the data itself. Five of the eight evaluate 1097
+images and two evaluate 1190 \citep{alyasriy2020,nawaz2026swishnet}, with the
+eighth stating no count. Papers reporting accuracies on ``IQ-OTH/NCCD'' are
+therefore not all evaluating the same collection, which complicates any direct
+comparison between them.
+
+I stress that none of this is a criticism of particular authors. Image-level
+partitioning is what this benchmark's distribution invites, since the released
+files carry no patient identifiers with which to do otherwise, and reporting
+conventions are inherited rather than chosen. The single surveyed study that does report
+a patient-level partition illustrates the same point from the other side: the
+distribution supplies no means of substantiating such a claim, so a
+conscientious protocol and an unsubstantiated one are indistinguishable to a
+reader. My contribution is to measure what near-duplicate removal costs with the test set
+fixed, to report how the convention's scores compare with a similarity-grouped
+alternative (confounded by class mix, Section~\ref{sec:cv}), and to make the partition
+itself reproducible from the released files.
+\section{Statistics of the protocol comparison}
+\label{app:stats}
+\begin{table}[H]
+\centering\small
+\caption{Difference between the image-level and grouped protocols under \emph{two
+constructions of the grouped folds}: A uses \texttt{GroupKFold}, B uses
+\texttt{StratifiedGroupKFold}. Positive values mean the image-level protocol
+scored higher.
+$p_{\text{adj}}$ is Nadeau--Bengio corrected, which inflates the variance to
+account for the overlap between cross-validation training partitions, then Holm
+corrected across the fourteen defined tests within each construction. The test is
+an unpaired Welch $t$ on the two arms' five fold scores, with Welch--Satterthwaite
+degrees of freedom from the uninflated fold variances (about 5 for EfficientNet-B0
+balanced accuracy under A, not $k-1 = 4$); the intervals in Section~\ref{sec:cv}
+use the same degrees of freedom. Shown are ten of the fourteen tests; the four
+not shown, accuracy and macro-F1 of the two from-scratch transformers, all have
+$p_{\text{adj}} = 1.000$ in both constructions, and the $30\times30$ transformer's
+balanced accuracy has zero variance, so no test is defined for it. Effect
+\emph{sizes} agree closely between constructions; which individual test clears
+the corrected threshold does not.}
+\label{tab:effect}
+\vspace{3pt}
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Construction A} & \multicolumn{2}{c}{Construction B} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Metric & Diff. & $p_{\text{adj}}$ & Diff. & $p_{\text{adj}}$ \\
+\midrule
+\multicolumn{5}{l}{\textit{ViT-B/16 (ImageNet pretrained)}} \\
+Accuracy      & $+0.265$ & 0.156 & $+0.236$ & 0.853 \\
+Balanced acc. & $+0.370$ & \textbf{0.009} & $+0.340$ & 0.198 \\
+Macro-F1      & $+0.356$ & \textbf{0.008} & $+0.339$ & 0.138 \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50 (pretrained)}} \\
+Accuracy      & $+0.205$ & 0.403 & $+0.195$ & 0.458 \\
+Balanced acc. & $+0.280$ & 0.174 & $+0.321$ & \textbf{0.001} \\
+Macro-F1      & $+0.299$ & 0.156 & $+0.327$ & \textbf{0.001} \\
+\midrule
+\multicolumn{5}{l}{\textit{EfficientNet-B0 (pretrained)}} \\
+Accuracy      & $+0.198$ & 0.403 & $+0.219$ & 0.656 \\
+Balanced acc. & $+0.240$ & \textbf{0.032} & $+0.260$ & 0.292 \\
+Macro-F1      & $+0.235$ & 0.060 & $+0.265$ & 0.335 \\
+\midrule
+\multicolumn{5}{l}{\textit{ViT-small, from scratch (at chance)}} \\
+Balanced acc. & $+0.032$ & 1.000 & $-0.007$ & 1.000 \\
+\midrule
+\multicolumn{5}{l}{\textit{ViT, $30\times30$, from scratch (at chance)}} \\
+Balanced acc. & $+0.000$ & --- & $+0.000$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{How far that is statistically supported, stated conservatively.}
+Cross-validation folds are not independent samples: any two of my five
+training partitions share three quarters of their images, so the ordinary
+variance of the fold mean understates the true variance and an uncorrected
+$t$-test is anticonservative. I therefore report Nadeau--Bengio corrected
+\citep{nadeau2003inference} intervals and apply Holm \citep{holm1979simple} across the fourteen tests that are
+defined. Under that
+correction, three of fourteen survive in construction A (ViT-B/16 on balanced
+accuracy and macro-F1, EfficientNet-B0 on balanced accuracy) and two in
+construction B (ResNet50 on balanced accuracy and macro-F1). With $k-1 = 4$ degrees of freedom,
+as in Section~\ref{sec:dedup}, the EfficientNet-B0 test under construction A becomes
+$p_{\text{adj}} = 0.062$, so only the two ViT-B/16 tests survive in A; construction B is unchanged.
+
+The two constructions therefore disagree about which architecture is significant while agreeing
+about the sizes of the differences; Section~\ref{sec:cv} discusses what that implies.
+
+\paragraph{A limit on resolution that I cannot correct away.} With five folds
+per arm there are only $\binom{10}{5} = 252$ distinct assignments, so an exact
+two-sided permutation test cannot return a $p$ below $2/252 = 0.0079$ however
+large the effect. All nine defined comparisons on the three learning
+architectures attain exactly that floor in each of the two constructions, which is to say the two protocols are
+perfectly separated in fold scores in all of them but the design cannot distinguish \emph{how}
+separated. Two consequences follow and I accept both. The parametric
+$p$-values in Table~\ref{tab:effect}, some of which fall well below $0.0079$,
+carry a precision the data do not contain; they should be read as ``at the floor
+of what five folds can resolve'' rather than at face value. And a
+multiple-comparison correction applied to permutation $p$-values at that floor
+would reject nothing at all, since $14 \times 0.0079 > 0.05$. \textbf{I
+therefore do not rest the protocol comparison on any individual $p$-value}, a caution the
+disagreement between the two constructions independently justifies. The claim I
+defend is visible for construction A in Figure~\ref{fig:protocol} and, in the
+archived fold scores, equally for construction B: on every architecture
+that learns the task under the main training regime (not the frozen-backbone ViT-B/16, whose
+folds overlap), the two protocols' fold distributions do not overlap, and
+the mean difference is 24 to 37 points of balanced accuracy under one grouped-fold
+construction and 26 to 34 under another. Establishing that more precisely needs
+more folds or more datasets, not a better test.
+Within that scope, and under the main training regime, the result still spans \emph{both} architecture families,
+which is what the design was built to test: it is not confined to convolutional
+networks, though the transformer's larger point estimate is confounded with its full
+fine-tuning (with a frozen backbone it falls to $+0.097$, below both CNNs in point estimate, and is
+not established on any metric; see below), and the two dissimilar CNNs are of similar
+magnitude even where only one clears the corrected threshold.
+
+\paragraph{The two from-scratch transformers show no significant difference, and the
+reason matters.} The ViT-small difference in balanced accuracy is $+0.032$
+under construction A and $-0.007$ under construction B, not distinguishable from
+zero ($p = 0.283$ under A, from the Welch test without the Nadeau--Bengio or Holm correction). For the $30\times30$ transformer no test
+of balanced accuracy is defined at all. Inspecting the folds explains why: under
+both protocols the $30\times30$ transformer's balanced accuracy is $0.3333$ in
+all five folds with zero variance, exactly $1/3$, consistent with assigning every image
+to a single class. \textbf{A model that has learned nothing gives the two
+protocols nothing to differ on.} These two are not counter-examples to the finding; they are
+a sanity check.
+
+\paragraph{Pretraining, not architecture family, is one plausible explanation for the
+from-scratch collapse.} The pretrained transformer reaches $0.928$ balanced accuracy under
+image-level partitioning while the same family trained from scratch sits at
+chance. One plausible reason is that about 880 training images per image-level fold cannot supply
+what pretraining does; untuned from-scratch hyper-parameters are not excluded.
+
+\paragraph{A disclosure about training regime.} The three pretrained
+architectures were not adapted to equal degrees, and the difference is large
+enough to report rather than to leave implicit. The two CNNs update only their
+final layers, 33.4\% of EfficientNet-B0's parameters and 37.9\% of ResNet50's. \textbf{ViT-B/16 updates
+all 85.8M of its parameters} under construction A (99.1\% under B): an intended partial unfreeze did not take effect; under A no parameter was frozen, and under B only the patch embedding, position embeddings and class token were,
+which I detected from the recorded parameter counts rather than from the code.
+ViT-B/16 was the most
+freely adapted model, so its difference is not directly comparable with the CNNs'; its interval
+overlaps theirs, and I do not rank them.
+
+I also have a further execution of the whole factorial, on the construction A partitions, in which the ViT-B/16
+backbone was \emph{frozen}, so that only a linear head was trained. There the
+difference in balanced accuracy is $+0.097$ (Nadeau--Bengio 95\% interval $-0.019$ to
+$+0.213$, $p = 0.088$, with Welch--Satterthwaite degrees of freedom as in Table~\ref{tab:effect}), on macro-F1 $+0.109$ ($p = 0.030$; $0.052$ with $k-1$ degrees of freedom) and on plain accuracy $+0.085$
+($p = 0.158$); none of the three ViT-B/16 tests survives Holm correction ($p_{\text{adj}} \ge 0.30$). So the point estimates
+keep their sign under the change of regime while the magnitude falls by roughly three quarters, and
+the difference is no longer established on any metric.
+
+\textbf{That further execution is worth reporting for another reason.} It
+re-ran all five architectures, not only the transformer, under the same seed
+and identical partitions, and three of the other four did not reproduce
+exactly. EfficientNet-B0 was bit-identical; ResNet50's balanced-accuracy difference moved
+from $+0.280$ to $+0.296$; and the two from-scratch transformers, which sit at
+chance, had their accuracy differences \emph{change sign}. Run-to-run variation
+of that size on unchanged code is itself a finding about how precisely effects
+of this kind can be quoted, and it is why I pair point estimates with intervals
+and do not distinguish between architectures whose intervals overlap.
+
+\paragraph{An earlier comparison of my own.} An initial comparison, in my first
+experiments, evaluated a single model, the ViT classifier trained in the original
+undergraduate project, on the test part of the single stratified 70/15/15 image
+split of Section~\ref{sec:dedup} and on a test part drawn over similarity groups;
+it gave 11.8 accuracy points. That model's own training split is not recoverable, so both test
+parts may contain images it was trained on, and the 11.8 points cannot be read as a protocol gap.
+Training under each protocol gives 19.8 points on the
+same metric for EfficientNet-B0 under construction A (Table~\ref{tab:effect}). The two use different
+architectures and different designs, and both are observed differences between
+evaluation settings; neither isolates leakage.
+
+\section{Sessions in the two control experiments}
+\label{app:sessions}
+The class-matched control was planned for one GPU session and the EfficientNet-B0 typicality control
+for two parallel sessions, one per shard, so that the runs forming each effect would share a session,
+because the first,
+single-draw version of the deduplication experiment had suggested a systematic offset between executions
+on identical training sets (Appendix~\ref{app:sweep}). Neither ran
+as planned. Table~\ref{tab:sessions} gives the runs each session contributed. Sessions were not
+part of the analysis fixed before the run, so the checks below are post hoc.
+
+\begin{table}[ht]
+\centering\small
+\caption{Runs per GPU session in the two control experiments. Session 1 of the typicality control
+ran on Kaggle, all other sessions on Colab. Every session covers all five folds; all four conditions of a replicate ran in one session except in 2 of the 150 typicality replicates.}
+\label{tab:sessions}
+\begin{tabular}{llr}
+\toprule
+Control & Session, arms & Runs \\
+\midrule
+Typicality & 1, all four (first shard) & 300 \\
+ & 2, all four (second shard) & 226 \\
+ & 3, all four (second shard) & 43 \\
+ & 4, all four (second shard) & 31 \\
+\midrule
+Class-matched & 1, baseline, dedup, unmatched & 105 \\
+ & 1, class-matched & 96 \\
+ & 2, class-matched & 10 \\
+ & 3, class-matched & 94 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Typicality control.} The excess is a difference between conditions within a replicate,
+and all four conditions of a replicate ran in one session in 148 of 150 replicates, so an offset
+shared by a whole session cancels. Each replicate is assigned to the session of its first run. The mean excess per session is $+0.045$ and $+0.046$ for the two
+large sessions and $+0.082$ and $+0.093$ for the two small ones. A linear model of the replicate
+excess on fold and session finds no detectable session effect ($F$-test $p = 0.16$), and removing the
+fitted session offsets leaves the excess at $+0.050$ ($-0.002$ to $+0.103$ in this fit, against $-0.003$ to $+0.103$ in the main analysis), so the verdict does not
+change. Each large session alone gives a similar estimate with a wider interval ($+0.045$, $-0.010$ to
+$+0.099$; $+0.046$, $-0.031$ to $+0.124$).
+
+\paragraph{Class-matched control.} Here the dedup and unmatched runs all come from the first session
+and the class-matched draws from three, so session is not balanced across arms. Averaged over folds, the class-matched draws of each session lie within $0.011$ of the fold means in
+balanced accuracy; single draws vary more. Restricted to class-matched draws from the first session, the effects are $+0.082$
+($+0.054$ to $+0.109$, $p_{\text{adj}} = 0.002$) at $0.98$ and $+0.177$ ($+0.089$ to $+0.266$,
+$p_{\text{adj}} = 0.005$) at $0.94$, both still established.
+
+I do not claim that these runs would reproduce bit for bit on other hardware; the re-execution of the
+protocol comparison in Appendix~\ref{app:stats} shows that they need not.
+
+\end{document}

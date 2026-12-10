@@ -1,0 +1,445 @@
+{
+  "seed": 42,
+  "split": {
+    "source": "frozen from Phase 0",
+    "counts": {
+      "Benign": {
+        "test": 23,
+        "train": 84,
+        "val": 13
+      },
+      "Malignant": {
+        "test": 61,
+        "train": 401,
+        "val": 99
+      },
+      "Normal": {
+        "test": 48,
+        "train": 310,
+        "val": 58
+      }
+    },
+    "n_groups": 117
+  },
+  "part_A_val": {
+    "E1": {
+      "name": "ViT scratch 30px (original design)",
+      "val": {
+        "title": "E1 VAL",
+        "n": 170,
+        "accuracy": 0.6529411764705882,
+        "balanced_accuracy": 0.45466155810983394,
+        "macro_f1": 0.43923981405523654,
+        "per_class": {
+          "Benign": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 13
+          },
+          "Malignant": {
+            "precision": 0.6814159292035398,
+            "recall": 0.7777777777777778,
+            "f1": 0.7264150943396226,
+            "support": 99
+          },
+          "Normal": {
+            "precision": 0.5964912280701754,
+            "recall": 0.5862068965517241,
+            "f1": 0.591304347826087,
+            "support": 58
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            12,
+            1
+          ],
+          [
+            0,
+            77,
+            22
+          ],
+          [
+            0,
+            24,
+            34
+          ]
+        ],
+        "pred_distribution": {
+          "Benign": 0,
+          "Malignant": 113,
+          "Normal": 57
+        }
+      },
+      "minutes": 3.340699605147044,
+      "epochs_run": 53,
+      "weights": "/content/fyp_phase2c_results/E1.weights.h5"
+    },
+    "E2": {
+      "name": "ViT scratch 128px",
+      "val": {
+        "title": "E2 VAL",
+        "n": 170,
+        "accuracy": 0.5294117647058824,
+        "balanced_accuracy": 0.38633461047254153,
+        "macro_f1": 0.36261725005719514,
+        "per_class": {
+          "Benign": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 13
+          },
+          "Malignant": {
+            "precision": 0.632183908045977,
+            "recall": 0.5555555555555556,
+            "f1": 0.5913978494623656,
+            "support": 99
+          },
+          "Normal": {
+            "precision": 0.42168674698795183,
+            "recall": 0.603448275862069,
+            "f1": 0.49645390070921985,
+            "support": 58
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            9,
+            4
+          ],
+          [
+            0,
+            55,
+            44
+          ],
+          [
+            0,
+            23,
+            35
+          ]
+        ],
+        "pred_distribution": {
+          "Benign": 0,
+          "Malignant": 87,
+          "Normal": 83
+        }
+      },
+      "minutes": 1.3202855547269186,
+      "epochs_run": 31,
+      "weights": "/content/fyp_phase2c_results/E2.weights.h5"
+    },
+    "E3": {
+      "name": "ViT scratch 128px + class weights",
+      "val": {
+        "title": "E3 VAL",
+        "n": 170,
+        "accuracy": 0.5823529411764706,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.24535315985130113,
+        "per_class": {
+          "Benign": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 13
+          },
+          "Malignant": {
+            "precision": 0.5823529411764706,
+            "recall": 1.0,
+            "f1": 0.7360594795539034,
+            "support": 99
+          },
+          "Normal": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 58
+          }
+        },
+        "confusion_matrix": [
+          [
+            0,
+            13,
+            0
+          ],
+          [
+            0,
+            99,
+            0
+          ],
+          [
+            0,
+            58,
+            0
+          ]
+        ],
+        "pred_distribution": {
+          "Benign": 0,
+          "Malignant": 170,
+          "Normal": 0
+        }
+      },
+      "minutes": 0.8565454761187236,
+      "epochs_run": 14,
+      "weights": "/content/fyp_phase2c_results/E3.weights.h5"
+    },
+    "E4": {
+      "name": "EfficientNetB0 transfer 224px",
+      "val": {
+        "title": "E4 VAL",
+        "n": 170,
+        "accuracy": 0.8235294117647058,
+        "balanced_accuracy": 0.6492154078360975,
+        "macro_f1": 0.6433679533598514,
+        "per_class": {
+          "Benign": {
+            "precision": 0.5,
+            "recall": 0.15384615384615385,
+            "f1": 0.23529411764705882,
+            "support": 13
+          },
+          "Malignant": {
+            "precision": 1.0,
+            "recall": 0.8282828282828283,
+            "f1": 0.9060773480662984,
+            "support": 99
+          },
+          "Normal": {
+            "precision": 0.6666666666666666,
+            "recall": 0.9655172413793104,
+            "f1": 0.7887323943661971,
+            "support": 58
+          }
+        },
+        "confusion_matrix": [
+          [
+            2,
+            0,
+            11
+          ],
+          [
+            0,
+            82,
+            17
+          ],
+          [
+            2,
+            0,
+            56
+          ]
+        ],
+        "pred_distribution": {
+          "Benign": 4,
+          "Malignant": 82,
+          "Normal": 84
+        }
+      },
+      "minutes": 1.1657349268595378,
+      "epochs_run": 16,
+      "weights": "/content/fyp_phase2c_results/E4.weights.h5"
+    },
+    "E5": {
+      "name": "EfficientNetB0 transfer 224px + class weights",
+      "val": {
+        "title": "E5 VAL",
+        "n": 170,
+        "accuracy": 0.7470588235294118,
+        "balanced_accuracy": 0.7797292107636936,
+        "macro_f1": 0.6851944806488793,
+        "per_class": {
+          "Benign": {
+            "precision": 0.36666666666666664,
+            "recall": 0.8461538461538461,
+            "f1": 0.5116279069767442,
+            "support": 13
+          },
+          "Malignant": {
+            "precision": 1.0,
+            "recall": 0.7171717171717171,
+            "f1": 0.8352941176470589,
+            "support": 99
+          },
+          "Normal": {
+            "precision": 0.6521739130434783,
+            "recall": 0.7758620689655172,
+            "f1": 0.7086614173228346,
+            "support": 58
+          }
+        },
+        "confusion_matrix": [
+          [
+            11,
+            0,
+            2
+          ],
+          [
+            6,
+            71,
+            22
+          ],
+          [
+            13,
+            0,
+            45
+          ]
+        ],
+        "pred_distribution": {
+          "Benign": 30,
+          "Malignant": 71,
+          "Normal": 69
+        }
+      },
+      "minutes": 1.8191404859224956,
+      "epochs_run": 30,
+      "weights": "/content/fyp_phase2c_results/E5.weights.h5"
+    }
+  },
+  "selected_model": {
+    "tag": "E5",
+    "name": "EfficientNetB0 transfer 224px + class weights",
+    "criterion": "validation macro-F1"
+  },
+  "part_B_patches": {
+    "n_patches": 13319,
+    "patch_px": 64,
+    "per_image": 12.141294439380127
+  },
+  "part_B_result": {
+    "patch_level_accuracy": 0.6790663749088257,
+    "image_level": {
+      "title": "E6 patch-trained pipeline, mean-prob aggregation - TEST",
+      "n": 127,
+      "accuracy": 0.7795275590551181,
+      "balanced_accuracy": 0.6759811227024342,
+      "macro_f1": 0.6671946068875894,
+      "per_class": {
+        "Benign": {
+          "precision": 0.5,
+          "recall": 0.22727272727272727,
+          "f1": 0.3125,
+          "support": 22
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 0.8688524590163934,
+          "f1": 0.9298245614035088,
+          "support": 61
+        },
+        "Normal": {
+          "precision": 0.640625,
+          "recall": 0.9318181818181818,
+          "f1": 0.7592592592592593,
+          "support": 44
+        }
+      },
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          17
+        ],
+        [
+          2,
+          53,
+          6
+        ],
+        [
+          3,
+          0,
+          41
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 10,
+        "Malignant": 53,
+        "Normal": 64
+      }
+    },
+    "images_without_patches": 31
+  },
+  "final_test": {
+    "whole_image_best": {
+      "title": "E5 EfficientNetB0 transfer 224px + class weights - TEST",
+      "n": 132,
+      "accuracy": 0.7878787878787878,
+      "balanced_accuracy": 0.7205987170349252,
+      "macro_f1": 0.7192046343101949,
+      "per_class": {
+        "Benign": {
+          "precision": 0.6,
+          "recall": 0.391304347826087,
+          "f1": 0.47368421052631576,
+          "support": 23
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 0.7704918032786885,
+          "f1": 0.8703703703703703,
+          "support": 61
+        },
+        "Normal": {
+          "precision": 0.6857142857142857,
+          "recall": 1.0,
+          "f1": 0.8135593220338984,
+          "support": 48
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          14
+        ],
+        [
+          6,
+          47,
+          8
+        ],
+        [
+          0,
+          0,
+          48
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 15,
+        "Malignant": 47,
+        "Normal": 70
+      }
+    }
+  },
+  "ablation_table": [
+    {
+      "row": "A0",
+      "configuration": "Original weights, deployed patch pipeline (Phase 0)",
+      "accuracy": 0.508,
+      "balanced_acc": NaN,
+      "macro_f1": 0.291
+    },
+    {
+      "row": "A1",
+      "configuration": "Original weights, whole image (Phase 0)",
+      "accuracy": 0.803,
+      "balanced_acc": NaN,
+      "macro_f1": 0.689
+    },
+    {
+      "row": "E5",
+      "configuration": "Retrained: EfficientNetB0 transfer 224px + class weights",
+      "accuracy": 0.788,
+      "balanced_acc": 0.721,
+      "macro_f1": 0.719
+    },
+    {
+      "row": "E6",
+      "configuration": "Retrained patch pipeline (64px patches)",
+      "accuracy": 0.78,
+      "balanced_acc": 0.676,
+      "macro_f1": 0.667
+    }
+  ]
+}

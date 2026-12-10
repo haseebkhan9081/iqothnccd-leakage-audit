@@ -1,0 +1,119 @@
+{
+  "seed": 42,
+  "n_cases": 63,
+  "n_slices": 630,
+  "slices_per_case": 10,
+  "sweep": [
+    {
+      "threshold": 0.8,
+      "n_groups": 13,
+      "ari": 0.0016435325360550006,
+      "v_measure": 0.0995725318144669,
+      "homogeneity": 0.05316699262689304,
+      "completeness": 0.782963620519125,
+      "pair_precision": 0.015119592818886462,
+      "pair_recall": 0.9619047619047619,
+      "pair_f1": 0.029771229878218532
+    },
+    {
+      "threshold": 0.85,
+      "n_groups": 65,
+      "ari": 0.016065969796566108,
+      "v_measure": 0.4573351262065886,
+      "homogeneity": 0.3193792397974316,
+      "completeness": 0.8050967100576301,
+      "pair_precision": 0.02233491583944756,
+      "pair_recall": 0.8031746031746032,
+      "pair_f1": 0.04346124848496416
+    },
+    {
+      "threshold": 0.9,
+      "n_groups": 293,
+      "ari": 0.3485180366704517,
+      "v_measure": 0.8341456548946483,
+      "homogeneity": 0.9320410963104904,
+      "completeness": 0.7548601318552511,
+      "pair_precision": 0.3842404549147035,
+      "pair_recall": 0.33368606701940035,
+      "pair_f1": 0.35718331130828773
+    },
+    {
+      "threshold": 0.925,
+      "n_groups": 503,
+      "ari": 0.15552743610472305,
+      "v_measure": 0.8077337641783655,
+      "homogeneity": 0.9968793604069331,
+      "completeness": 0.6789175166241284,
+      "pair_precision": 0.9312977099236641,
+      "pair_recall": 0.08606701940035273,
+      "pair_f1": 0.15757184371972874
+    },
+    {
+      "threshold": 0.95,
+      "n_groups": 608,
+      "ari": 0.019285428225935014,
+      "v_measure": 0.7865122837476278,
+      "homogeneity": 0.9999999999999996,
+      "completeness": 0.6481419409638713,
+      "pair_precision": 1.0,
+      "pair_recall": 0.009876543209876543,
+      "pair_f1": 0.019559902200488994
+    },
+    {
+      "threshold": 0.96,
+      "n_groups": 619,
+      "ari": 0.008999764398227292,
+      "v_measure": 0.7844626176534902,
+      "homogeneity": 0.9999999999999996,
+      "completeness": 0.6453628074680355,
+      "pair_precision": 1.0,
+      "pair_recall": 0.004585537918871252,
+      "pair_f1": 0.009129213483146067
+    },
+    {
+      "threshold": 0.97,
+      "n_groups": 624,
+      "ari": 0.0048559657889377964,
+      "v_measure": 0.7835848289171525,
+      "homogeneity": 0.9999999999999996,
+      "completeness": 0.6441754818131781,
+      "pair_precision": 1.0,
+      "pair_recall": 0.0024691358024691358,
+      "pair_f1": 0.0049261083743842365
+    },
+    {
+      "threshold": 0.98,
+      "n_groups": 628,
+      "ari": 0.001389794091918067,
+      "v_measure": 0.7828717246149269,
+      "homogeneity": 0.9999999999999996,
+      "completeness": 0.6432121744663631,
+      "pair_precision": 1.0,
+      "pair_recall": 0.0007054673721340388,
+      "pair_f1": 0.0014099400775467042
+    },
+    {
+      "threshold": 0.99,
+      "n_groups": 630,
+      "ari": 0.0,
+      "v_measure": 0.7825463478566402,
+      "homogeneity": 0.9999999999999996,
+      "completeness": 0.6427730094521025,
+      "pair_precision": NaN,
+      "pair_recall": 0.0,
+      "pair_f1": NaN
+    }
+  ],
+  "known_cases": 63,
+  "fitted_threshold": {
+    "threshold": 0.85,
+    "n_groups": 65,
+    "ari": 0.016065969796566108,
+    "v_measure": 0.4573351262065886,
+    "homogeneity": 0.3193792397974316,
+    "completeness": 0.8050967100576301,
+    "pair_precision": 0.02233491583944756,
+    "pair_recall": 0.8031746031746032,
+    "pair_f1": 0.04346124848496416
+  }
+}

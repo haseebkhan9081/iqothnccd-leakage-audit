@@ -1,0 +1,108 @@
+{
+  "seed": 42,
+  "n_folds": 5,
+  "threshold": 0.98,
+  "J": 30,
+  "margin": 0.03,
+  "folds_to_run": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "tf": "2.20.0",
+  "architecture": "EfficientNetB0 (pretrained)",
+  "smoke": false,
+  "shard": "A",
+  "reps_in_shard": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "session": "6becfb5f8c8d-1796477377",
+  "epochs": 30,
+  "removal_stats_by_fold": [
+    {
+      "fold": 0,
+      "rep": 14.5,
+      "n_pool": 657.0,
+      "removed_by_test": 264.1,
+      "removed_by_ref": 258.4,
+      "removed_by_both": 135.23
+    },
+    {
+      "fold": 1,
+      "rep": 14.5,
+      "n_pool": 657.0,
+      "removed_by_test": 270.13,
+      "removed_by_ref": 267.3,
+      "removed_by_both": 136.47
+    },
+    {
+      "fold": 2,
+      "rep": 14.5,
+      "n_pool": 659.0,
+      "removed_by_test": 255.27,
+      "removed_by_ref": 265.9,
+      "removed_by_both": 127.07
+    },
+    {
+      "fold": 3,
+      "rep": 14.5,
+      "n_pool": 659.0,
+      "removed_by_test": 279.33,
+      "removed_by_ref": 265.5,
+      "removed_by_both": 149.63
+    },
+    {
+      "fold": 4,
+      "rep": 14.5,
+      "n_pool": 659.0,
+      "removed_by_test": 289.03,
+      "removed_by_ref": 258.2,
+      "removed_by_both": 154.97
+    }
+  ],
+  "shard_complete": true,
+  "complete": false,
+  "runs_present": 300,
+  "sessions": [
+    "6becfb5f8c8d-1796477377"
+  ],
+  "typicality_check": {
+    "reps": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "overall_mean_test": 3.520737563093412,
+    "overall_mean_ref": 4.111842130654195,
+    "share_reps_ref_mean_ge_test_mean": 1.0,
+    "share_reps_mwu_p_lt_0.05": 0.9733333333333334
+  }
+}

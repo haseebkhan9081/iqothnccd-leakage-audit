@@ -1,0 +1,48 @@
+== phase2x.json
+EfficientNetB0 (pretra accura d=+0.198 pW=0.0575 pW_holm=0.403 p4=0.0585 p4_holm=0.409
+EfficientNetB0 (pretra balanc d=+0.240 pW=0.0027 pW_holm=0.032 p4=0.0052 p4_holm=0.062
+EfficientNetB0 (pretra macro_ d=+0.235 pW=0.0055 pW_holm=0.060 p4=0.0057 p4_holm=0.063
+ResNet50 (pretrained)  accura d=+0.205 pW=0.0586 pW_holm=0.403 p4=0.0609 p4_holm=0.409
+ResNet50 (pretrained)  balanc d=+0.280 pW=0.0217 pW_holm=0.174 p4=0.0232 p4_holm=0.185
+ResNet50 (pretrained)  macro_ d=+0.299 pW=0.0156 pW_holm=0.156 p4=0.0181 p4_holm=0.181
+ViT-30 (from scratch)  accura d=+0.046 pW=0.7415 pW_holm=1.000 p4=0.7487 p4_holm=1.000
+ViT-30 (from scratch)  balanc d=+0.000 pW=nan pW_holm=nan p4=nan p4_holm=nan
+ViT-30 (from scratch)  macro_ d=+0.013 pW=0.8088 pW_holm=1.000 p4=0.8135 p4_holm=1.000
+ViT-B/16 (ImageNet pre accura d=+0.265 pW=0.0159 pW_holm=0.156 p4=0.0202 p4_holm=0.182
+ViT-B/16 (ImageNet pre balanc d=+0.370 pW=0.0007 pW_holm=0.009 p4=0.0026 p4_holm=0.035
+ViT-B/16 (ImageNet pre macro_ d=+0.356 pW=0.0005 pW_holm=0.008 p4=0.0025 p4_holm=0.035
+ViT-small (from scratc accura d=+0.072 pW=0.5984 pW_holm=1.000 p4=0.6125 p4_holm=1.000
+ViT-small (from scratc balanc d=+0.032 pW=0.4579 pW_holm=1.000 p4=0.4629 p4_holm=1.000
+ViT-small (from scratc macro_ d=+0.025 pW=0.5220 pW_holm=1.000 p4=0.5398 p4_holm=1.000
+== phase2x_stratgroup.json
+EfficientNetB0 (pretra accura d=+0.219 pW=0.0938 pW_holm=0.656 p4=0.0944 p4_holm=0.661
+EfficientNetB0 (pretra balanc d=+0.260 pW=0.0292 pW_holm=0.292 p4=0.0320 p4_holm=0.320
+EfficientNetB0 (pretra macro_ d=+0.265 pW=0.0372 pW_holm=0.335 p4=0.0374 p4_holm=0.337
+ResNet50 (pretrained)  accura d=+0.195 pW=0.0572 pW_holm=0.458 p4=0.0579 p4_holm=0.463
+ResNet50 (pretrained)  balanc d=+0.321 pW=0.0001 pW_holm=0.001 p4=0.0010 p4_holm=0.013
+ResNet50 (pretrained)  macro_ d=+0.327 pW=0.0001 pW_holm=0.001 p4=0.0002 p4_holm=0.002
+ViT-30 (from scratch)  accura d=-0.058 pW=0.7774 pW_holm=1.000 p4=0.7827 p4_holm=1.000
+ViT-30 (from scratch)  balanc d=+0.000 pW=nan pW_holm=nan p4=nan p4_holm=nan
+ViT-30 (from scratch)  macro_ d=-0.014 pW=0.8615 pW_holm=1.000 p4=0.8651 p4_holm=1.000
+ViT-B/16 (ImageNet pre accura d=+0.236 pW=0.1422 pW_holm=0.853 p4=0.1438 p4_holm=0.863
+ViT-B/16 (ImageNet pre balanc d=+0.340 pW=0.0180 pW_holm=0.198 p4=0.0199 p4_holm=0.219
+ViT-B/16 (ImageNet pre macro_ d=+0.339 pW=0.0115 pW_holm=0.138 p4=0.0137 p4_holm=0.164
+ViT-small (from scratc accura d=+0.035 pW=0.8550 pW_holm=1.000 p4=0.8595 p4_holm=1.000
+ViT-small (from scratc balanc d=-0.007 pW=0.7946 pW_holm=1.000 p4=0.7991 p4_holm=1.000
+ViT-small (from scratc macro_ d=-0.011 pW=0.9190 pW_holm=1.000 p4=0.9205 p4_holm=1.000
+== phase2x_vit_frozen.json
+EfficientNetB0 (pretra accura d=+0.198 pW=0.0575 pW_holm=0.460 p4=0.0585 p4_holm=0.472
+EfficientNetB0 (pretra balanc d=+0.240 pW=0.0027 pW_holm=0.032 p4=0.0052 p4_holm=0.062
+EfficientNetB0 (pretra macro_ d=+0.235 pW=0.0055 pW_holm=0.060 p4=0.0057 p4_holm=0.063
+ResNet50 (pretrained)  accura d=+0.167 pW=0.0358 pW_holm=0.322 p4=0.0374 p4_holm=0.374
+ResNet50 (pretrained)  balanc d=+0.296 pW=0.0001 pW_holm=0.001 p4=0.0005 p4_holm=0.008
+ResNet50 (pretrained)  macro_ d=+0.295 pW=0.0005 pW_holm=0.007 p4=0.0011 p4_holm=0.014
+ViT-30 (from scratch)  accura d=-0.056 pW=0.7145 pW_holm=1.000 p4=0.7238 p4_holm=1.000
+ViT-30 (from scratch)  balanc d=+0.000 pW=nan pW_holm=nan p4=nan p4_holm=nan
+ViT-30 (from scratch)  macro_ d=-0.020 pW=0.7245 pW_holm=1.000 p4=0.7335 p4_holm=1.000
+ViT-B/16 (ImageNet pre accura d=+0.085 pW=0.1582 pW_holm=0.949 p4=0.1838 p4_holm=1.000
+ViT-B/16 (ImageNet pre balanc d=+0.097 pW=0.0882 pW_holm=0.617 p4=0.1212 p4_holm=0.848
+ViT-B/16 (ImageNet pre macro_ d=+0.109 pW=0.0304 pW_holm=0.304 p4=0.0524 p4_holm=0.472
+ViT-small (from scratc accura d=-0.014 pW=0.9276 pW_holm=1.000 p4=0.9298 p4_holm=1.000
+ViT-small (from scratc balanc d=+0.029 pW=0.2958 pW_holm=1.000 p4=0.3201 p4_holm=1.000
+ViT-small (from scratc macro_ d=+0.003 pW=0.9634 pW_holm=1.000 p4=0.9642 p4_holm=1.000

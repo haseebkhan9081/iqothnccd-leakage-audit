@@ -1,0 +1,279 @@
+{
+  "seed": 42,
+  "config": {
+    "raw_size": 256,
+    "neg_ratio": 0.3,
+    "epochs": 40,
+    "base_filters": 32,
+    "configs": [
+      {
+        "tag": "lung256",
+        "size": 256,
+        "batch": 8,
+        "level": -600,
+        "width": 1500,
+        "wdesc": "lung window"
+      }
+    ],
+    "thresholds": [
+      0.3,
+      0.5,
+      0.7,
+      0.8,
+      0.9,
+      0.95,
+      0.97
+    ],
+    "prior_results": {
+      "soft256_val_dice": 0.2616,
+      "note_512": "attempted, OOM on free-tier T4, not reported"
+    }
+  },
+  "split": {
+    "train": [
+      "lung_006.nii.gz",
+      "lung_069.nii.gz",
+      "lung_031.nii.gz",
+      "lung_079.nii.gz",
+      "lung_061.nii.gz",
+      "lung_080.nii.gz",
+      "lung_047.nii.gz",
+      "lung_046.nii.gz",
+      "lung_086.nii.gz",
+      "lung_092.nii.gz",
+      "lung_026.nii.gz",
+      "lung_043.nii.gz",
+      "lung_042.nii.gz",
+      "lung_038.nii.gz",
+      "lung_066.nii.gz",
+      "lung_020.nii.gz",
+      "lung_048.nii.gz",
+      "lung_083.nii.gz",
+      "lung_065.nii.gz",
+      "lung_055.nii.gz",
+      "lung_045.nii.gz",
+      "lung_070.nii.gz",
+      "lung_003.nii.gz",
+      "lung_034.nii.gz",
+      "lung_004.nii.gz",
+      "lung_074.nii.gz",
+      "lung_058.nii.gz",
+      "lung_053.nii.gz",
+      "lung_037.nii.gz",
+      "lung_078.nii.gz",
+      "lung_018.nii.gz",
+      "lung_036.nii.gz",
+      "lung_029.nii.gz",
+      "lung_096.nii.gz",
+      "lung_033.nii.gz",
+      "lung_014.nii.gz",
+      "lung_062.nii.gz",
+      "lung_025.nii.gz",
+      "lung_044.nii.gz",
+      "lung_075.nii.gz",
+      "lung_057.nii.gz"
+    ],
+    "val": [
+      "lung_023.nii.gz",
+      "lung_051.nii.gz",
+      "lung_073.nii.gz",
+      "lung_005.nii.gz",
+      "lung_028.nii.gz",
+      "lung_071.nii.gz",
+      "lung_015.nii.gz",
+      "lung_010.nii.gz",
+      "lung_049.nii.gz"
+    ],
+    "test": [
+      "lung_095.nii.gz",
+      "lung_084.nii.gz",
+      "lung_001.nii.gz",
+      "lung_064.nii.gz",
+      "lung_009.nii.gz",
+      "lung_054.nii.gz",
+      "lung_027.nii.gz",
+      "lung_022.nii.gz",
+      "lung_041.nii.gz",
+      "lung_093.nii.gz",
+      "lung_081.nii.gz",
+      "lung_016.nii.gz",
+      "lung_059.nii.gz"
+    ]
+  },
+  "legacy_roi_diagnostic": {
+    "slices_checked": 222,
+    "tumour_pixel_retention": 0.7874275616538031
+  },
+  "dataset": {
+    "note": "slices not extracted; pretrained weights reused",
+    "from_v2_run": {
+      "train_slices": 1281,
+      "val_slices": 357,
+      "train_positive_slices": 981,
+      "tumour_pixel_fraction_train": 0.0028841
+    }
+  },
+  "training": {
+    "lung256": {
+      "ckpt": "/kaggle/working/fyp_phase2s_results/unet_msd_lung256.weights.h5",
+      "pretrained": true,
+      "source": "https://github.com/haseebkhan9081/LViT_Vision_Transformer/releases/download/msd-unet-v2/unet_msd_lung256.weights.h5"
+    }
+  },
+  "val_sweeps": {
+    "lung256": {
+      "sweep": {
+        "0.3": 0.3120087026323237,
+        "0.5": 0.318618268056526,
+        "0.7": 0.32481505739450195,
+        "0.8": 0.32733048250860225,
+        "0.9": 0.3287224139551362,
+        "0.95": 0.32927081099778566,
+        "0.97": 0.3298068834754354
+      },
+      "best_thr": 0.97,
+      "max_prob": 1.0,
+      "val_dice": 0.3298068834754354
+    }
+  },
+  "test_summary": {
+    "config": "lung256",
+    "size": 256,
+    "threshold": 0.97,
+    "n_volumes": 13,
+    "dice_mean": 0.24651431040561314,
+    "dice_std": 0.1930313636241434,
+    "dice_median": 0.21333046887587948,
+    "iou_mean": 0.15490459633160186,
+    "iou_std": 0.1424105361559125,
+    "iou_median": 0.11940119040461733
+  },
+  "test_per_volume": [
+    {
+      "case": "lung_095.nii.gz",
+      "dice": 0.0,
+      "iou": 0.0,
+      "gt_voxels": 5701.0,
+      "pred_voxels": 2347.0,
+      "max_prob": 0.9999973177909851
+    },
+    {
+      "case": "lung_084.nii.gz",
+      "dice": 0.20682035244105695,
+      "iou": 0.11533721828853102,
+      "gt_voxels": 23107.0,
+      "pred_voxels": 30292.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_001.nii.gz",
+      "dice": 0.23150378527185134,
+      "iou": 0.13090431483193074,
+      "gt_voxels": 2719.0,
+      "pred_voxels": 20529.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_064.nii.gz",
+      "dice": 0.0031639382143301515,
+      "iou": 0.0015844756987715863,
+      "gt_voxels": 147568.0,
+      "pred_voxels": 21209.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_009.nii.gz",
+      "dice": 0.6828181946663127,
+      "iou": 0.5183932786661378,
+      "gt_voxels": 106374.0,
+      "pred_voxels": 127123.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_054.nii.gz",
+      "dice": 0.35907409769162096,
+      "iou": 0.21882407803209886,
+      "gt_voxels": 9201.0,
+      "pred_voxels": 22163.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_027.nii.gz",
+      "dice": 0.3353443753278873,
+      "iou": 0.2014496994799991,
+      "gt_voxels": 31832.0,
+      "pred_voxels": 21540.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_022.nii.gz",
+      "dice": 0.19194139194139195,
+      "iou": 0.10615883306320907,
+      "gt_voxels": 133455.0,
+      "pred_voxels": 345660.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_041.nii.gz",
+      "dice": 0.49514883346741756,
+      "iou": 0.3290350863124355,
+      "gt_voxels": 75634.0,
+      "pred_voxels": 172966.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_093.nii.gz",
+      "dice": 0.19352306182531895,
+      "iou": 0.10712733594089527,
+      "gt_voxels": 2967.0,
+      "pred_voxels": 7223.0,
+      "max_prob": 0.9999988675117493
+    },
+    {
+      "case": "lung_081.nii.gz",
+      "dice": 0.21333046887587948,
+      "iou": 0.11940119040461733,
+      "gt_voxels": 3080.0,
+      "pred_voxels": 15539.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_016.nii.gz",
+      "dice": 0.2589529797703663,
+      "iou": 0.14873405299313053,
+      "gt_voxels": 6814.0,
+      "pred_voxels": 22450.0,
+      "max_prob": 1.0
+    },
+    {
+      "case": "lung_059.nii.gz",
+      "dice": 0.03306455577953685,
+      "iou": 0.01681018859906763,
+      "gt_voxels": 1865.0,
+      "pred_voxels": 79491.0,
+      "max_prob": 0.9999998807907104
+    }
+  ],
+  "old_checkpoint_on_msd": {
+    "dice_mean": 0.0020218525829652553,
+    "dice_median": 0.0003871555630976413,
+    "iou_mean": 0.0010137426876335879,
+    "threshold": 0.5
+  },
+  "segmentation_ablation": [
+    {
+      "model": "Original UNet_best_Model_checkpoint.h5 (unknown training data)",
+      "window": "lung",
+      "dice_mean": 0.002,
+      "iou_mean": 0.001,
+      "val_dice": NaN
+    },
+    {
+      "model": "U-Net retrained on MSD Task06 (256px, focal-Tversky)",
+      "window": "lung window",
+      "dice_mean": 0.2465,
+      "iou_mean": 0.1549,
+      "val_dice": 0.3298
+    }
+  ]
+}

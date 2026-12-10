@@ -1,0 +1,171 @@
+{
+ "method": "Nadeau-Bengio corrected Welch t, Holm across all tests; exact permutation floor 2/C(10,5)=0.0079",
+ "n_folds": 5,
+ "effects": [
+  {
+   "architecture": "EfficientNetB0 (pretrained)",
+   "metric": "accuracy",
+   "difference": 0.1979,
+   "p_welch": 0.01648,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.05754,
+   "p_nb_holm": 0.4028,
+   "ci95_nb_low": -0.0101,
+   "ci95_nb_high": 0.406
+  },
+  {
+   "architecture": "EfficientNetB0 (pretrained)",
+   "metric": "balanced_accuracy",
+   "difference": 0.2397,
+   "p_welch": 0.00042,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.00267,
+   "p_nb_holm": 0.032,
+   "ci95_nb_low": 0.1283,
+   "ci95_nb_high": 0.351
+  },
+  {
+   "architecture": "EfficientNetB0 (pretrained)",
+   "metric": "macro_f1",
+   "difference": 0.2354,
+   "p_welch": 0.00119,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.00547,
+   "p_nb_holm": 0.0602,
+   "ci95_nb_low": 0.1149,
+   "ci95_nb_high": 0.3559
+  },
+  {
+   "architecture": "ResNet50 (pretrained)",
+   "metric": "accuracy",
+   "difference": 0.2052,
+   "p_welch": 0.0166,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.05864,
+   "p_nb_holm": 0.4028,
+   "ci95_nb_low": -0.0118,
+   "ci95_nb_high": 0.4223
+  },
+  {
+   "architecture": "ResNet50 (pretrained)",
+   "metric": "balanced_accuracy",
+   "difference": 0.2797,
+   "p_welch": 0.00521,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.02172,
+   "p_nb_holm": 0.1738,
+   "ci95_nb_low": 0.066,
+   "ci95_nb_high": 0.4935
+  },
+  {
+   "architecture": "ResNet50 (pretrained)",
+   "metric": "macro_f1",
+   "difference": 0.2995,
+   "p_welch": 0.00346,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.01564,
+   "p_nb_holm": 0.1564,
+   "ci95_nb_low": 0.0904,
+   "ci95_nb_high": 0.5085
+  },
+  {
+   "architecture": "ViT-30 (from scratch)",
+   "metric": "accuracy",
+   "difference": 0.0455,
+   "p_welch": 0.6225,
+   "p_permutation": 0.6349,
+   "p_nadeau_bengio": 0.74149,
+   "p_nb_holm": 1.0,
+   "ci95_nb_low": -0.268,
+   "ci95_nb_high": 0.3591
+  },
+  {
+   "architecture": "ViT-30 (from scratch)",
+   "metric": "balanced_accuracy",
+   "difference": 0.0,
+   "p_welch": null,
+   "p_permutation": null,
+   "p_nadeau_bengio": null,
+   "p_nb_holm": null,
+   "ci95_nb_low": null,
+   "ci95_nb_high": null
+  },
+  {
+   "architecture": "ViT-30 (from scratch)",
+   "metric": "macro_f1",
+   "difference": 0.0129,
+   "p_welch": 0.7175,
+   "p_permutation": 0.7222,
+   "p_nadeau_bengio": 0.80884,
+   "p_nb_holm": 1.0,
+   "ci95_nb_low": -0.1098,
+   "ci95_nb_high": 0.1356
+  },
+  {
+   "architecture": "ViT-B/16 (ImageNet pretrained)",
+   "metric": "accuracy",
+   "difference": 0.2645,
+   "p_welch": 0.00332,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.01587,
+   "p_nb_holm": 0.1564,
+   "ci95_nb_low": 0.0773,
+   "ci95_nb_high": 0.4518
+  },
+  {
+   "architecture": "ViT-B/16 (ImageNet pretrained)",
+   "metric": "balanced_accuracy",
+   "difference": 0.3703,
+   "p_welch": 8e-05,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.00066,
+   "p_nb_holm": 0.0086,
+   "ci95_nb_low": 0.2327,
+   "ci95_nb_high": 0.5079
+  },
+  {
+   "architecture": "ViT-B/16 (ImageNet pretrained)",
+   "metric": "macro_f1",
+   "difference": 0.3558,
+   "p_welch": 6e-05,
+   "p_permutation": 0.0079,
+   "p_nadeau_bengio": 0.00054,
+   "p_nb_holm": 0.0076,
+   "ci95_nb_low": 0.2265,
+   "ci95_nb_high": 0.4851
+  },
+  {
+   "architecture": "ViT-small (from scratch)",
+   "metric": "accuracy",
+   "difference": 0.072,
+   "p_welch": 0.43462,
+   "p_permutation": 0.4127,
+   "p_nadeau_bengio": 0.5984,
+   "p_nb_holm": 1.0,
+   "ci95_nb_low": -0.231,
+   "ci95_nb_high": 0.375
+  },
+  {
+   "architecture": "ViT-small (from scratch)",
+   "metric": "balanced_accuracy",
+   "difference": 0.0322,
+   "p_welch": 0.28347,
+   "p_permutation": 0.5556,
+   "p_nadeau_bengio": 0.45792,
+   "p_nb_holm": 1.0,
+   "ci95_nb_low": -0.0731,
+   "ci95_nb_high": 0.1375
+  },
+  {
+   "architecture": "ViT-small (from scratch)",
+   "metric": "macro_f1",
+   "difference": 0.0248,
+   "p_welch": 0.34463,
+   "p_permutation": 0.3095,
+   "p_nadeau_bengio": 0.52198,
+   "p_nb_holm": 1.0,
+   "ci95_nb_low": -0.0607,
+   "ci95_nb_high": 0.1104
+  }
+ ]
+}

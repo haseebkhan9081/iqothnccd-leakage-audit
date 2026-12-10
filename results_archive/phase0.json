@@ -1,0 +1,1096 @@
+{
+  "seed": 42,
+  "dataset": {
+    "n_total": 1097,
+    "per_class": {
+      "Malignant": 561,
+      "Normal": 416,
+      "Benign": 120
+    }
+  },
+  "split": {
+    "scheme": "stratified 70/15/15 BY IMAGE (leaky - see 3.2)",
+    "seed": 42,
+    "counts": {
+      "Benign": {
+        "test": 18,
+        "train": 84,
+        "val": 18
+      },
+      "Malignant": {
+        "test": 85,
+        "train": 392,
+        "val": 84
+      },
+      "Normal": {
+        "test": 62,
+        "train": 291,
+        "val": 63
+      }
+    }
+  },
+  "pseudo_patient_grouping": {
+    "threshold_sweep": {
+      "0.9": 117,
+      "0.925": 136,
+      "0.95": 179,
+      "0.96": 209,
+      "0.97": 258,
+      "0.98": 347,
+      "0.99": 558
+    },
+    "known_cases": 110,
+    "selected_threshold": 0.9,
+    "n_groups": 117,
+    "recovered_near_known": true
+  },
+  "duplicate_analysis": {
+    "pairs_ge_0.99": 960,
+    "pairs_ge_0.98": 1664,
+    "pairs_ge_0.95": 3192,
+    "near_dup_pairs_crossing_image_level_split": 773
+  },
+  "split_grouped": {
+    "scheme": "GroupShuffleSplit 70/15/15 over pseudo-patient groups",
+    "counts": {
+      "Benign": {
+        "test": 23,
+        "train": 84,
+        "val": 13
+      },
+      "Malignant": {
+        "test": 61,
+        "train": 401,
+        "val": 99
+      },
+      "Normal": {
+        "test": 48,
+        "train": 310,
+        "val": 58
+      }
+    },
+    "groups_per_split": {
+      "test": 18,
+      "train": 81,
+      "val": 18
+    }
+  },
+  "vit_norm_stats": {
+    "mean": [
+      104.60015106201172,
+      104.60015106201172,
+      104.60015106201172
+    ],
+    "var": [
+      5121.8369140625,
+      5121.8369140625,
+      5121.8369140625
+    ],
+    "restored": true
+  },
+  "stage_A_segmentation": {
+    "note": "IQ-OTH/NCCD has no per-pixel ground truth; Dice/IoU are not computable. Descriptive statistics of the predicted masks only.",
+    "per_class": {
+      "mean_area_frac": {
+        "Benign": 0.0027,
+        "Malignant": 0.0032,
+        "Normal": 0.0023
+      },
+      "median_area_frac": {
+        "Benign": 0.0027,
+        "Malignant": 0.003,
+        "Normal": 0.0022
+      },
+      "mean_regions": {
+        "Benign": 13.45,
+        "Malignant": 17.4207,
+        "Normal": 13.0312
+      },
+      "empty_masks": {
+        "Benign": 8,
+        "Malignant": 0,
+        "Normal": 23
+      }
+    },
+    "n_empty_masks": 31,
+    "overall_mean_area_frac": 0.002800575471945861,
+    "overall_mean_regions": 15.321786690975387
+  },
+  "stage_B_whole_image": {
+    "all": {
+      "title": "B. Whole-image ViT (RGB) - all 1097",
+      "note": "Overlaps the ViT's training data; NOT a clean number.",
+      "n": 1097,
+      "accuracy": 0.902461257976299,
+      "balanced_accuracy": 0.7810857443210385,
+      "macro_precision": 0.8792037974116699,
+      "macro_recall": 0.7810857443210385,
+      "macro_f1": 0.8050032815572424,
+      "per_class": {
+        "Benign": {
+          "precision": 0.8333333333333334,
+          "recall": 0.4166666666666667,
+          "f1": 0.5555555555555556,
+          "support": 120
+        },
+        "Malignant": {
+          "precision": 0.9781021897810219,
+          "recall": 0.9554367201426025,
+          "f1": 0.9666366095581606,
+          "support": 561
+        },
+        "Normal": {
+          "precision": 0.8261758691206544,
+          "recall": 0.9711538461538461,
+          "f1": 0.8928176795580111,
+          "support": 416
+        }
+      },
+      "confusion_matrix": [
+        [
+          50,
+          6,
+          64
+        ],
+        [
+          4,
+          536,
+          21
+        ],
+        [
+          6,
+          6,
+          404
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 60,
+        "Malignant": 548,
+        "Normal": 489
+      }
+    },
+    "test_split": {
+      "title": "B. Whole-image ViT (RGB) - image-level test split",
+      "note": "Leaky by construction (slices of one patient span splits).",
+      "n": 165,
+      "accuracy": 0.9212121212121213,
+      "balanced_accuracy": 0.8307892332560264,
+      "macro_precision": 0.9149024491490246,
+      "macro_recall": 0.8307892332560264,
+      "macro_f1": 0.8564208301917761,
+      "per_class": {
+        "Benign": {
+          "precision": 0.9090909090909091,
+          "recall": 0.5555555555555556,
+          "f1": 0.6896551724137931,
+          "support": 18
+        },
+        "Malignant": {
+          "precision": 1.0,
+          "recall": 0.9529411764705882,
+          "f1": 0.9759036144578314,
+          "support": 85
+        },
+        "Normal": {
+          "precision": 0.8356164383561644,
+          "recall": 0.9838709677419355,
+          "f1": 0.9037037037037037,
+          "support": 62
+        }
+      },
+      "confusion_matrix": [
+        [
+          10,
+          0,
+          8
+        ],
+        [
+          0,
+          81,
+          4
+        ],
+        [
+          1,
+          0,
+          61
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 11,
+        "Malignant": 81,
+        "Normal": 73
+      }
+    },
+    "test_split_grouped": {
+      "title": "B. Whole-image ViT (RGB) - GROUPED test split",
+      "note": "No pseudo-patient spans splits. Still contaminated by the ViT's own unrecoverable training split, but free of the image-level leak. The image-level minus grouped gap is the size of that leak.",
+      "n": 132,
+      "accuracy": 0.803030303030303,
+      "balanced_accuracy": 0.6954145877880732,
+      "macro_precision": 0.8271604938271605,
+      "macro_recall": 0.6954145877880732,
+      "macro_f1": 0.688855572213893,
+      "per_class": {
+        "Benign": {
+          "precision": 0.8333333333333334,
+          "recall": 0.21739130434782608,
+          "f1": 0.3448275862068966,
+          "support": 23
+        },
+        "Malignant": {
+          "precision": 0.9814814814814815,
+          "recall": 0.8688524590163934,
+          "f1": 0.9217391304347826,
+          "support": 61
+        },
+        "Normal": {
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8,
+          "support": 48
+        }
+      },
+      "confusion_matrix": [
+        [
+          5,
+          1,
+          17
+        ],
+        [
+          1,
+          53,
+          7
+        ],
+        [
+          0,
+          0,
+          48
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 6,
+        "Malignant": 54,
+        "Normal": 72
+      }
+    },
+    "image_level_leak_delta": 0.11818181818181828
+  },
+  "stage_B2_channel_order": {
+    "bgr": {
+      "title": "B2. Whole-image ViT (BGR) - all 1097",
+      "note": "Same images, channels reversed, to isolate the cv2/PIL mismatch.",
+      "n": 1097,
+      "accuracy": 0.902461257976299,
+      "balanced_accuracy": 0.7810857443210385,
+      "macro_precision": 0.8792037974116699,
+      "macro_recall": 0.7810857443210385,
+      "macro_f1": 0.8050032815572424,
+      "per_class": {
+        "Benign": {
+          "precision": 0.8333333333333334,
+          "recall": 0.4166666666666667,
+          "f1": 0.5555555555555556,
+          "support": 120
+        },
+        "Malignant": {
+          "precision": 0.9781021897810219,
+          "recall": 0.9554367201426025,
+          "f1": 0.9666366095581606,
+          "support": 561
+        },
+        "Normal": {
+          "precision": 0.8261758691206544,
+          "recall": 0.9711538461538461,
+          "f1": 0.8928176795580111,
+          "support": 416
+        }
+      },
+      "confusion_matrix": [
+        [
+          50,
+          6,
+          64
+        ],
+        [
+          4,
+          536,
+          21
+        ],
+        [
+          6,
+          6,
+          404
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 60,
+        "Malignant": 548,
+        "Normal": 489
+      }
+    },
+    "accuracy_delta": 0.0,
+    "prediction_disagreement": 0.0
+  },
+  "stage_C_pipeline": {
+    "use_tta": false,
+    "rules": {
+      "D1": {
+        "description": "any-malignant, all patches (DEPLOYED)",
+        "all": {
+          "title": "C.D1 any-malignant, all patches (DEPLOYED) - all 1097",
+          "note": "",
+          "n": 1097,
+          "accuracy": 0.5414767547857794,
+          "balanced_accuracy": 0.3599827460121578,
+          "macro_precision": 0.45319044099531897,
+          "macro_recall": 0.3599827460121578,
+          "macro_f1": 0.2804790638488669,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 120
+            },
+            "Malignant": {
+              "precision": 0.5303030303030303,
+              "recall": 0.9982174688057041,
+              "f1": 0.6926406926406926,
+              "support": 561
+            },
+            "Normal": {
+              "precision": 0.8292682926829268,
+              "recall": 0.08173076923076923,
+              "f1": 0.1487964989059081,
+              "support": 416
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              114,
+              6
+            ],
+            [
+              0,
+              560,
+              1
+            ],
+            [
+              0,
+              382,
+              34
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 1056,
+            "Normal": 41
+          }
+        },
+        "test_split": {
+          "title": "C.D1 any-malignant, all patches (DEPLOYED) - image-level test",
+          "note": "",
+          "n": 165,
+          "accuracy": 0.5636363636363636,
+          "balanced_accuracy": 0.3763440860215053,
+          "macro_precision": 0.5138004246284501,
+          "macro_recall": 0.3763440860215053,
+          "macro_f1": 0.31035025580480124,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 18
+            },
+            "Malignant": {
+              "precision": 0.5414012738853503,
+              "recall": 1.0,
+              "f1": 0.7024793388429752,
+              "support": 85
+            },
+            "Normal": {
+              "precision": 1.0,
+              "recall": 0.12903225806451613,
+              "f1": 0.22857142857142856,
+              "support": 62
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              85,
+              0
+            ],
+            [
+              0,
+              54,
+              8
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 157,
+            "Normal": 8
+          }
+        },
+        "test_split_grouped": {
+          "title": "C.D1 any-malignant, all patches (DEPLOYED) - GROUPED test",
+          "note": "",
+          "n": 132,
+          "accuracy": 0.5075757575757576,
+          "balanced_accuracy": 0.375,
+          "macro_precision": 0.4483809523809524,
+          "macro_recall": 0.375,
+          "macro_f1": 0.2913652655588139,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 23
+            },
+            "Malignant": {
+              "precision": 0.488,
+              "recall": 1.0,
+              "f1": 0.6559139784946236,
+              "support": 61
+            },
+            "Normal": {
+              "precision": 0.8571428571428571,
+              "recall": 0.125,
+              "f1": 0.21818181818181817,
+              "support": 48
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              22,
+              1
+            ],
+            [
+              0,
+              61,
+              0
+            ],
+            [
+              0,
+              42,
+              6
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 125,
+            "Normal": 7
+          }
+        }
+      },
+      "D2": {
+        "description": "mean-probability, all patches",
+        "all": {
+          "title": "C.D2 mean-probability, all patches - all 1097",
+          "note": "",
+          "n": 1097,
+          "accuracy": 0.35551504102096626,
+          "balanced_accuracy": 0.31022184514831574,
+          "macro_precision": 0.18683385938429165,
+          "macro_recall": 0.31022184514831574,
+          "macro_f1": 0.18530116166408406,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 120
+            },
+            "Malignant": {
+              "precision": 0.19642857142857142,
+              "recall": 0.0196078431372549,
+              "f1": 0.03565640194489465,
+              "support": 561
+            },
+            "Normal": {
+              "precision": 0.36407300672430354,
+              "recall": 0.9110576923076923,
+              "f1": 0.5202470830473576,
+              "support": 416
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              8,
+              112
+            ],
+            [
+              0,
+              11,
+              550
+            ],
+            [
+              0,
+              37,
+              379
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 56,
+            "Normal": 1041
+          }
+        },
+        "test_split": {
+          "title": "C.D2 mean-probability, all patches - image-level test",
+          "note": "",
+          "n": 165,
+          "accuracy": 0.3515151515151515,
+          "balanced_accuracy": 0.3118279569892473,
+          "macro_precision": 0.12008281573498965,
+          "macro_recall": 0.3118279569892473,
+          "macro_f1": 0.1733931240657698,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 18
+            },
+            "Malignant": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 85
+            },
+            "Normal": {
+              "precision": 0.36024844720496896,
+              "recall": 0.9354838709677419,
+              "f1": 0.5201793721973094,
+              "support": 62
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              0,
+              18
+            ],
+            [
+              0,
+              0,
+              85
+            ],
+            [
+              0,
+              4,
+              58
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 4,
+            "Normal": 161
+          }
+        },
+        "test_split_grouped": {
+          "title": "C.D2 mean-probability, all patches - GROUPED test",
+          "note": "",
+          "n": 132,
+          "accuracy": 0.36363636363636365,
+          "balanced_accuracy": 0.32889344262295084,
+          "macro_precision": 0.24596774193548387,
+          "macro_recall": 0.32889344262295084,
+          "macro_f1": 0.2034041118975396,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 23
+            },
+            "Malignant": {
+              "precision": 0.375,
+              "recall": 0.04918032786885246,
+              "f1": 0.08695652173913043,
+              "support": 61
+            },
+            "Normal": {
+              "precision": 0.3629032258064516,
+              "recall": 0.9375,
+              "f1": 0.5232558139534884,
+              "support": 48
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              2,
+              21
+            ],
+            [
+              0,
+              3,
+              58
+            ],
+            [
+              0,
+              3,
+              45
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 8,
+            "Normal": 124
+          }
+        }
+      },
+      "D3": {
+        "description": "any-malignant, nodule patches only",
+        "all": {
+          "title": "C.D3 any-malignant, nodule patches only - all 1097",
+          "note": "",
+          "n": 1097,
+          "accuracy": 0.5423883318140383,
+          "balanced_accuracy": 0.36285507792860733,
+          "macro_precision": 0.40543923196984427,
+          "macro_recall": 0.36285507792860733,
+          "macro_f1": 0.29284863035743797,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 120
+            },
+            "Malignant": {
+              "precision": 0.5344995140913509,
+              "recall": 0.9803921568627451,
+              "f1": 0.6918238993710691,
+              "support": 561
+            },
+            "Normal": {
+              "precision": 0.6818181818181818,
+              "recall": 0.10817307692307693,
+              "f1": 0.18672199170124482,
+              "support": 416
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              110,
+              10
+            ],
+            [
+              0,
+              550,
+              11
+            ],
+            [
+              2,
+              369,
+              45
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 2,
+            "Malignant": 1029,
+            "Normal": 66
+          }
+        },
+        "test_split": {
+          "title": "C.D3 any-malignant, nodule patches only - image-level test",
+          "note": "",
+          "n": 165,
+          "accuracy": 0.5696969696969697,
+          "balanced_accuracy": 0.38317520556609747,
+          "macro_precision": 0.46078431372549017,
+          "macro_recall": 0.38317520556609747,
+          "macro_f1": 0.32538420773714893,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 18
+            },
+            "Malignant": {
+              "precision": 0.5490196078431373,
+              "recall": 0.9882352941176471,
+              "f1": 0.7058823529411765,
+              "support": 85
+            },
+            "Normal": {
+              "precision": 0.8333333333333334,
+              "recall": 0.16129032258064516,
+              "f1": 0.2702702702702703,
+              "support": 62
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              17,
+              1
+            ],
+            [
+              0,
+              84,
+              1
+            ],
+            [
+              0,
+              52,
+              10
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 153,
+            "Normal": 12
+          }
+        },
+        "test_split_grouped": {
+          "title": "C.D3 any-malignant, nodule patches only - GROUPED test",
+          "note": "",
+          "n": 132,
+          "accuracy": 0.5075757575757576,
+          "balanced_accuracy": 0.377959927140255,
+          "macro_precision": 0.4049586776859504,
+          "macro_recall": 0.377959927140255,
+          "macro_f1": 0.3065126963432048,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 23
+            },
+            "Malignant": {
+              "precision": 0.48760330578512395,
+              "recall": 0.9672131147540983,
+              "f1": 0.6483516483516484,
+              "support": 61
+            },
+            "Normal": {
+              "precision": 0.7272727272727273,
+              "recall": 0.16666666666666666,
+              "f1": 0.2711864406779661,
+              "support": 48
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              22,
+              1
+            ],
+            [
+              0,
+              59,
+              2
+            ],
+            [
+              0,
+              40,
+              8
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 121,
+            "Normal": 11
+          }
+        }
+      },
+      "D4": {
+        "description": "mean-probability, nodule patches only",
+        "all": {
+          "title": "C.D4 mean-probability, nodule patches only - all 1097",
+          "note": "",
+          "n": 1097,
+          "accuracy": 0.34184138559708294,
+          "balanced_accuracy": 0.27562817084875907,
+          "macro_precision": 0.23380019945610164,
+          "macro_recall": 0.27562817084875907,
+          "macro_f1": 0.23347502939844503,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 120
+            },
+            "Malignant": {
+              "precision": 0.3715170278637771,
+              "recall": 0.21390374331550802,
+              "f1": 0.27149321266968324,
+              "support": 561
+            },
+            "Normal": {
+              "precision": 0.3298835705045278,
+              "recall": 0.6129807692307693,
+              "f1": 0.4289318755256518,
+              "support": 416
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              43,
+              77
+            ],
+            [
+              0,
+              120,
+              441
+            ],
+            [
+              1,
+              160,
+              255
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 1,
+            "Malignant": 323,
+            "Normal": 773
+          }
+        },
+        "test_split": {
+          "title": "C.D4 mean-probability, nodule patches only - image-level test",
+          "note": "",
+          "n": 165,
+          "accuracy": 0.3575757575757576,
+          "balanced_accuracy": 0.29683744465528145,
+          "macro_precision": 0.24871794871794872,
+          "macro_recall": 0.29683744465528145,
+          "macro_f1": 0.2340277777777778,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 18
+            },
+            "Malignant": {
+              "precision": 0.4,
+              "recall": 0.16470588235294117,
+              "f1": 0.23333333333333334,
+              "support": 85
+            },
+            "Normal": {
+              "precision": 0.34615384615384615,
+              "recall": 0.7258064516129032,
+              "f1": 0.46875,
+              "support": 62
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              4,
+              14
+            ],
+            [
+              0,
+              14,
+              71
+            ],
+            [
+              0,
+              17,
+              45
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 35,
+            "Normal": 130
+          }
+        },
+        "test_split_grouped": {
+          "title": "C.D4 mean-probability, nodule patches only - GROUPED test",
+          "note": "",
+          "n": 132,
+          "accuracy": 0.3333333333333333,
+          "balanced_accuracy": 0.2848360655737705,
+          "macro_precision": 0.2196969696969697,
+          "macro_recall": 0.2848360655737705,
+          "macro_f1": 0.23594771241830062,
+          "per_class": {
+            "Benign": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 23
+            },
+            "Malignant": {
+              "precision": 0.3181818181818182,
+              "recall": 0.22950819672131148,
+              "f1": 0.26666666666666666,
+              "support": 61
+            },
+            "Normal": {
+              "precision": 0.3409090909090909,
+              "recall": 0.625,
+              "f1": 0.4411764705882353,
+              "support": 48
+            }
+          },
+          "confusion_matrix": [
+            [
+              0,
+              12,
+              11
+            ],
+            [
+              0,
+              14,
+              47
+            ],
+            [
+              0,
+              18,
+              30
+            ]
+          ],
+          "pred_distribution": {
+            "Benign": 0,
+            "Malignant": 44,
+            "Normal": 88
+          }
+        }
+      }
+    }
+  },
+  "patch_stats": {
+    "total_patches": 26669,
+    "mean_patches_per_image": 24.310847766636282,
+    "mean_nodule_patches_per_image": 12.141294439380127,
+    "images_with_zero_patches": 0
+  },
+  "stage_D_reproduction": {
+    "result": {
+      "title": "D. 90-image reproduction (D1 voting)",
+      "note": "Original reported: accuracy 0.389, macro-F1 0.289.",
+      "n": 90,
+      "accuracy": 0.36666666666666664,
+      "balanced_accuracy": 0.3666666666666667,
+      "macro_precision": 0.36627906976744184,
+      "macro_recall": 0.3666666666666667,
+      "macro_f1": 0.231237322515213,
+      "per_class": {
+        "Benign": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 30
+        },
+        "Malignant": {
+          "precision": 0.3488372093023256,
+          "recall": 1.0,
+          "f1": 0.5172413793103449,
+          "support": 30
+        },
+        "Normal": {
+          "precision": 0.75,
+          "recall": 0.1,
+          "f1": 0.17647058823529413,
+          "support": 30
+        }
+      },
+      "confusion_matrix": [
+        [
+          0,
+          29,
+          1
+        ],
+        [
+          0,
+          30,
+          0
+        ],
+        [
+          0,
+          27,
+          3
+        ]
+      ],
+      "pred_distribution": {
+        "Benign": 0,
+        "Malignant": 86,
+        "Normal": 4
+      }
+    },
+    "original_reported": {
+      "accuracy": 0.389,
+      "macro_f1": 0.289,
+      "per_class_f1": {
+        "Benign": 0.229,
+        "Malignant": 0.518,
+        "Normal": 0.121
+      }
+    }
+  },
+  "baseline_table": [
+    {
+      "configuration": "B  whole-image ViT (RGB)",
+      "acc (all)": 0.902,
+      "bal-acc (all)": 0.781,
+      "macro-F1 (all)": 0.805,
+      "acc (img-test)": 0.921,
+      "acc (GROUPED test)": 0.803,
+      "macro-F1 (GROUPED)": 0.689,
+      "% pred Malignant": 0.5
+    },
+    {
+      "configuration": "C.D1 any-malignant, all patches (DEPLOYED)",
+      "acc (all)": 0.541,
+      "bal-acc (all)": 0.36,
+      "macro-F1 (all)": 0.28,
+      "acc (img-test)": 0.564,
+      "acc (GROUPED test)": 0.508,
+      "macro-F1 (GROUPED)": 0.291,
+      "% pred Malignant": 0.963
+    },
+    {
+      "configuration": "C.D2 mean-probability, all patches",
+      "acc (all)": 0.356,
+      "bal-acc (all)": 0.31,
+      "macro-F1 (all)": 0.185,
+      "acc (img-test)": 0.352,
+      "acc (GROUPED test)": 0.364,
+      "macro-F1 (GROUPED)": 0.203,
+      "% pred Malignant": 0.051
+    },
+    {
+      "configuration": "C.D3 any-malignant, nodule patches only",
+      "acc (all)": 0.542,
+      "bal-acc (all)": 0.363,
+      "macro-F1 (all)": 0.293,
+      "acc (img-test)": 0.57,
+      "acc (GROUPED test)": 0.508,
+      "macro-F1 (GROUPED)": 0.307,
+      "% pred Malignant": 0.938
+    },
+    {
+      "configuration": "C.D4 mean-probability, nodule patches only",
+      "acc (all)": 0.342,
+      "bal-acc (all)": 0.276,
+      "macro-F1 (all)": 0.233,
+      "acc (img-test)": 0.358,
+      "acc (GROUPED test)": 0.333,
+      "macro-F1 (GROUPED)": 0.236,
+      "% pred Malignant": 0.294
+    }
+  ]
+}
